@@ -178,7 +178,7 @@ document:
     required: always
     clause: PAIEMENT
     rules: [LEG-010, LEG-011]
-    aliases: ["modalites de paiement", "mode de paiement", "reglement", "conditions de paiement", "avances", "paiement"]
+    aliases: ["modalites de paiement", "mode de paiement", "reglement", "conditions de paiement", "avances", "avance forfaitaire", "paiement"]
     key_terms: ["mandatement", "facture", "avance forfaitaire", "acompte", "solde"]
   - id: B.garanties_fin
     title: "Garanties financières (caution de bonne exécution, garantie)"
@@ -285,7 +285,7 @@ document:
     title: "Contrôle des coûts"
     required: "if: subject_to_23_12 and above_threshold"
     rules: [LEG-027]
-    aliases: ["controle des couts", "elements de couts"]
+    aliases: ["controle des couts", "elements de couts", "information sur les couts", "couts"]
     key_terms: ["controle des couts"]
   - id: B.force_majeure
     title: "Force majeure"
@@ -345,7 +345,7 @@ document:
     required: "if: 'hardware' in it_categories or 'network' in it_categories"
     clause: SPEC-EQUIV
     rules: [LEG-001, STD-001, STD-012, STD-014]
-    aliases: ["caracteristiques techniques", "specifications techniques", "fiches techniques", "caracteristiques minimales", "configuration minimale", "prescriptions techniques"]
+    aliases: ["caracteristiques techniques", "specifications techniques", "fiches techniques", "caracteristiques minimales", "configuration minimale", "prescriptions techniques", "equipements reseau", "equipements informatiques", "materiel"]
     key_terms: ["processeur", "memoire", "go", "ghz", "ou equivalent", "disque"]
     reference_topics: [non_functional]
   - id: C.nfr

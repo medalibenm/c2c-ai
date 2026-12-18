@@ -1,3 +1,4 @@
+import re
 """Map document sections to 06_cps_structure.yaml: aliases (rapidfuzz) → key terms → LLM fallback."""
 import logging
 
@@ -24,7 +25,7 @@ def _score(h, c):
     """Heading vs alias. Full-string similarity, or the alias contained in the heading
     when it covers most of it ("objet" must not win over "objet du marche")."""
     s = fuzz.token_sort_ratio(h, c)
-    ht, ct = h.split(), c.split()
+    ht, ct = re.split(r"[ ']+", h), re.split(r"[ ']+", c)  # split elisions: d'evaluation -> d evaluation
     if ct and set(ct) <= set(ht) and len(ct) / len(ht) >= 0.6:
         s = max(s, 95 + min(len(ct), 5))
     return s
