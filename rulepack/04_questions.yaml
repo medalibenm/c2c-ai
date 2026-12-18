@@ -1,0 +1,147 @@
+# =====================================================================
+# Ouvrage – IT rule pack – GUIDE MODE QUESTIONS
+# Version 0.1 – 2026-12-18
+#
+# Plain-language questions for a non-expert. Each answer fills one or more
+# facts in 01_context_schema.yaml. Ask in order; skip a question when its
+# `ask_if` is false. Keep it under ~12 questions for a typical need.
+# `why` is shown under the question ("pourquoi on vous demande ça").
+# =====================================================================
+
+questions:
+
+- id: Q00
+  text: "Décrivez votre besoin en quelques phrases, comme vous l'expliqueriez à un collègue."
+  fills: [free_text_need]
+  note: "LLM extracts a first guess of nature, it_categories, users_count, integrations, then confirms with the questions below."
+
+- id: Q01
+  text: "Quel type d'organisme êtes-vous ?"
+  options: {administration_centrale: "Ministère / administration centrale", services_deconcentres: "Direction de wilaya", collectivite_locale: "Commune / wilaya (APC, APW)", epa: "Établissement public administratif", epst_universite: "Université / EPST / centre de recherche", epic_fonds_publics: "EPIC (sur fonds publics)", entreprise_publique_economique: "Entreprise publique économique", organisme_prive: "Entreprise privée"}
+  fills: [buyer_type]
+  why: "Détermine si la loi 23-12 s'applique en entier ou seulement comme bonne pratique."
+
+- id: Q02
+  text: "Le projet est-il financé par un bailleur international (UE, Banque mondiale, Erasmus+…) ?"
+  fills: [funding]
+  why: "Un bailleur peut imposer ses propres règles (loi 23-12 art. 11)."
+
+- id: Q03
+  text: "S'agit-il surtout d'acheter du matériel, d'acheter un service, ou de faire réaliser une étude ?"
+  fills: [nature]
+  why: "Les seuils et plusieurs clauses changent selon la nature du marché."
+
+- id: Q04
+  text: "Qu'est-ce qui est inclus ? (plusieurs choix)"
+  options: {hardware: "Ordinateurs, serveurs, imprimantes", network: "Réseau, câblage, wifi", software_licence: "Licences de logiciels existants", saas: "Logiciel en ligne par abonnement", custom_dev: "Développement d'une application sur mesure", integration: "Connexion avec nos systèmes existants", hosting: "Hébergement", infogerance: "Exploitation de notre informatique par le prestataire", maintenance: "Maintenance / support", consulting: "Conseil / audit", training: "Formation", cctv_security: "Vidéosurveillance / contrôle d'accès", telecom: "Téléphonie / liaisons"}
+  fills: [it_categories]
+  why: "Chaque élément déclenche ses propres clauses (propriété du code, niveaux de service, garantie…)."
+
+- id: Q05
+  text: "Quel budget estimez-vous, toutes taxes comprises (en DA) ? Une fourchette suffit."
+  fills: [amount_ttc_dzd]
+  why: "Le montant détermine la procédure (consultation ou appel d'offres) et si la révision des prix est possible."
+
+- id: Q06
+  text: "Quelle procédure comptez-vous utiliser ? (Si vous ne savez pas, nous la proposons.)"
+  fills: [procedure]
+  default_logic: "consultation if not above_threshold else ao_ouvert_capacites_minimales"
+
+- id: Q07
+  text: "Combien de temps doit durer la prestation (livraison, projet, ou durée du contrat de service) ?"
+  fills: [duration_months]
+
+- id: Q08
+  text: "Voulez-vous découper en lots (ex. matériel / logiciel / formation) ?"
+  fills: [lots_count]
+  why: "Des lots séparés ouvrent la concurrence aux PME et start-ups spécialisées."
+  ask_if: "len(it_categories) > 1"
+
+- id: Q08b
+  text: "Souhaitez-vous réserver un lot aux micro-entreprises ou start-ups labellisées ?"
+  fills: [reserved_lot_startup_tpe]
+  why: "La loi permet de réserver jusqu'à 20 % de la commande publique (art. 58)."
+
+- id: Q09
+  text: "Des entreprises étrangères peuvent-elles soumissionner ?"
+  fills: [foreign_bidders_allowed]
+  why: "Si oui, la marge de préférence nationale de 25 % doit être écrite dans le cahier des charges."
+
+- id: Q10
+  text: "Prix fixe pendant toute la durée, ou révisable ?"
+  fills: [price_type]
+  default_logic: "ferme if not above_threshold or duration_months < 12 else ask"
+  why: "La révision est interdite sous les seuils et pour les marchés de moins de 3 mois."
+
+- id: Q11
+  text: "Le système contiendra-t-il des données sur des personnes (citoyens, employés, étudiants, patients) ?"
+  options: {none: "Non", ordinary: "Oui (nom, contact, dossier administratif…)", sensitive: "Oui, sensibles (santé, biométrie, casier…)"}
+  fills: [personal_data]
+  ask_if: "has_software or has_service_run or 'cctv_security' in it_categories"
+  why: "La loi 18-07 impose des clauses précises au prestataire."
+
+- id: Q12
+  text: "Le prestataire aura-t-il accès à vos données (hébergement, maintenance à distance, migration, tests sur données réelles) ?"
+  fills: [provider_processes_data]
+  ask_if: "personal_data != 'none' or has_service_run"
+
+- id: Q13
+  text: "Où le système sera-t-il hébergé ?"
+  options: {on_premise_buyer: "Chez nous", national_data_center: "Centre national / data center public", provider_in_algeria: "Chez le prestataire, en Algérie", provider_abroad: "Chez le prestataire, à l'étranger / cloud international", none: "Sans objet"}
+  fills: [hosting]
+  ask_if: "has_software or has_service_run"
+
+- id: Q14
+  text: "Quel est le niveau de sensibilité des informations traitées ?"
+  options: {public: "Public", interne: "Interne", confidentiel: "Confidentiel", sensible_securite_nationale: "Sensible / sécurité"}
+  fills: [data_classification]
+  ask_if: "has_software or has_service_run"
+
+- id: Q15
+  text: "Le système sera-t-il connecté à votre réseau ou à internet ?"
+  fills: [connected_to_network]
+  default: true
+
+- id: Q16
+  text: "Si le système s'arrête une journée, quel est l'impact ?"
+  options: {true: "Grave : service aux citoyens ou activité bloquée", false: "Gênant mais supportable"}
+  fills: [critical_service]
+  why: "Détermine le niveau de service (délais d'intervention) à exiger."
+
+- id: Q17
+  text: "Faut-il reprendre des données d'un ancien système ou de fichiers Excel ?"
+  fills: [migration_existing_data]
+  ask_if: "has_software"
+
+- id: Q18
+  text: "Avec quels systèmes existants doit-il fonctionner ? (ex. annuaire, logiciel de paie, SIGB…)"
+  fills: [integrations]
+  ask_if: "has_software or 'hardware' in it_categories"
+  why: "C'est la seule raison valable de citer un produit précis, et il faut l'écrire."
+
+- id: Q19
+  text: "Combien d'utilisateurs (et sur combien de sites) ?"
+  fills: [users_count]
+
+- id: Q20
+  text: "Le public (citoyens, étudiants) utilisera-t-il directement le service ?"
+  fills: [public_facing]
+  ask_if: "has_software"
+
+- id: Q21
+  text: "Vos agents ont-ils besoin d'une formation ? Combien de personnes ?"
+  fills: [training_needed]
+
+# Need-clarification probes: asked by the LLM when the free text is vague.
+# They do not fill facts; they turn vague words into measurable requirements.
+probes:
+- trigger: "performant|rapide|puissant|haut de gamme"
+  ask: "Pour quel usage précis ? (bureautique, calcul, vidéo, serveur de N utilisateurs…) Nous traduirons en caractéristiques minimales."
+- trigger: "sécurisé"
+  ask: "Contre quoi voulez-vous vous protéger ? (accès non autorisé, perte de données, panne, fuite) Nous en déduirons les mesures."
+- trigger: "plateforme|application|système"
+  ask: "Qui l'utilise, pour faire quoi ? Donnez 3 à 5 actions principales (ex. « l'agent enregistre une demande »)."
+- trigger: "sur mesure|selon les besoins"
+  ask: "Pouvez-vous lister les fonctions indispensables au démarrage ? Le reste peut passer en bons de commande."
+- trigger: "comme (celui|celle) de|même que|marque"
+  ask: "Qu'est-ce qui vous plaît dans ce produit ? Nous l'écrirons en exigences, pour que d'autres fournisseurs puissent proposer un équivalent."

@@ -1,0 +1,14 @@
+UNIVERSITE DEMO – Consultation n° 03/2025 – Logiciel de gestion de la scolarité (extrait)
+Document fictif de démonstration.
+
+Article 9 : Nature des prix
+Les prix du présent marché sont fermes et non révisables.
+
+Article 12 : Pénalités de retard
+En cas de retard, une pénalité est appliquée selon la formule P = (M × R) / (10 × D). Le montant total des pénalités est plafonné à 10 % du montant du marché.
+
+Article 15 : Hébergement
+La solution est installée sur les serveurs du centre de données de l'université (hébergement sur site). Aucune donnée ne quitte le territoire national.
+
+Article 18 : Recette
+La recette comprend une vérification d'aptitude sur la base du plan de tests validé, puis une vérification de service régulier de 30 jours.

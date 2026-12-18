@@ -1,0 +1,125 @@
+# =====================================================================
+# Ouvrage – IT rule pack – SOURCES and VERIFICATION STATUS
+# Version 0.1 – 2026-12-18
+# status: verified_primary | verified_secondary | to_verify
+# =====================================================================
+
+legal:
+
+- id: SRC-LOI-23-12
+  title: "Loi n° 23-12 du 5 août 2023 fixant les règles générales relatives aux marchés publics (JORADP n° 51 du 6 août 2023)"
+  url: https://faolex.fao.org/docs/pdf/alg220656.pdf
+  official_url: https://droit.mjustice.gov.dz/sites/default/files/loi_23-12.fr.pdf
+  status: verified_primary
+  articles_used: "5, 11, 16, 17, 18, 29, 37, 41, 53, 54, 56, 58, 61, 62, 67, 70, 72, 73, 74, 75, 79, 82, 83, 84, 87, 110, 111, 112"
+  note: "No thresholds in figures (art. 18 refers to them). Art. 112: regulatory provisions of earlier texts stay in force until the new implementing texts."
+
+- id: SRC-DP-15-247
+  title: "Décret présidentiel n° 15-247 du 16 septembre 2015 portant réglementation des marchés publics et des délégations de service public (JORADP n° 50)"
+  url: https://www.premier-ministre.gov.dz/fr/document/decret-presidentiel-n0-15-247-portant-reglementation-des-marches-publics-et-des-delegations-de-service-public
+  mirror: https://faolex.fao.org/docs/pdf/alg162424.pdf
+  status: verified_primary
+  articles_used: "13, 22, 26, 27, 31, 64, 78, 79, 83, 85, 95, 97, 98, 101, 102, 104, 108"
+  to_verify: "Exact article numbers and wording for: avance forfaitaire 15 %, caution de bonne exécution 5–10 % and exemptions, retenue de garantie, art. 122 (30 days), avenants, art. 147 penalties cap. Figures confirmed only via secondary sources (Univ. M'Sila course, CMS)."
+
+- id: SRC-THRESHOLDS
+  title: "Seuils : 12 000 000 DA (travaux/fournitures) et 6 000 000 DA (études/services), TTC – Décret 15-247 art. 13"
+  url: https://cms.law/fr/fra/a-la-une/algerie-nouvelle-reglementation-des-marches-publics-seuils-financiers
+  status: to_verify
+  note: "Verified as the decree 15-247 figures. Not verified that no 2024–2026 text changed them. Keep configurable in code."
+
+- id: SRC-ARRETE-2026-PORTAIL
+  title: "Arrêté du 4 février 2026 relatif au portail électronique des marchés publics (JO n° 17 du 2 mars 2026), pris en application de l'art. 105 de la loi 23-12"
+  url: https://www.upgrowth.dz/dossier-soumission-marche-public-algerie
+  status: verified_secondary
+
+- id: SRC-EXCLUSION-2026
+  title: "Texte publié au JO le 7 décembre 2026 fixant les modalités d'exclusion (18 mois, 3, 6, 8 ans)"
+  url: https://www.tsa-algerie.com/marches-publics-lalgerie-fixe-quatre-niveaux-de-sanctions-allant-jusqua-8-ans-dexclusion/
+  status: verified_secondary
+  note: "Not used in rules yet (supplier side). Number of the text not given by the source."
+
+- id: SRC-CCAG-1964
+  title: "CCAG travaux – arrêté du 21 novembre 1964"
+  url: https://www.univ-sba.dz/st/wp-content/uploads/2026/06/Polycopie_Code-des-Marches-Publics_PR_MERDACI-SLIMAN.pdf
+  status: verified_secondary
+  note: "Only CCAG found. No Algerian CCAG for supplies, services or IT was found (law 23-12 art. 17 provides CCAG by executive decree; none located). Consequence: IT clauses are best practice, severity ≤ MAJEUR. → Ask the CEO's network / a procurement officer to confirm."
+
+- id: SRC-PREFERENCE
+  title: "Marge de préférence 25 % – Loi 23-12 art. 62 ; Décret 15-247 art. 83 ; arrêté d'application du ministre des Finances"
+  url: https://cms.law/en/fra/publication/flash-info-algeria-public-contracts-regulations-implementing-the-margin-of-preference-for-goods-and-services-of-algerian-origin
+  status: verified_primary
+
+- id: SRC-LOI-18-07
+  title: "Loi n° 18-07 du 10 juin 2018 (données personnelles), modifiée par la loi n° 25-11"
+  url: https://cms.law/en/int/expert-guides/cms-expert-guide-to-data-protection-and-cyber-security-laws/algeria2
+  status: verified_secondary
+  note: "Articles 38, 40, 41 bis 1-3, 45 bis 6, 45 bis 8, 45 bis 13-14 via CMS guide. Read the JO text of law 25-11 before claiming exact wording."
+
+- id: SRC-ARPCE-48
+  title: "Décision ARPT n° 48/SP/PC/ARPT/17 – hébergeurs cloud : données sur le territoire national"
+  url: https://cms.law/en/int/expert-guides/cms-expert-guide-to-data-protection-and-cyber-security-laws/algeria2
+  status: verified_secondary
+
+- id: SRC-DP-26-07
+  title: "Décret présidentiel n° 26-07 du 7 janvier 2026 – structures de cybersécurité des institutions publiques (JO du 21 janvier 2026)"
+  url: https://fr.apanews.net/security/algerie-un-cadre-reglementaire-renforce-pour-la-cybersecurite-du-secteur-public/
+  status: verified_secondary
+  note: "Security and confidentiality requirements in contracts with IT providers; incident reporting without delay; periodic audits."
+
+- id: SRC-DP-20-05
+  title: "Décret présidentiel n° 20-05 (dispositif national de sécurité des SI), modifié par 25-298 ; décrets 25-320, 25-321 (gouvernance des données, stratégie 2025–2029)"
+  url: https://digitalpolicyalert.org/change/12309-presidential-decree-no-20-05-on-establishing-a-national-framework-for-the-security-of-information-systems
+  status: verified_secondary
+
+- id: SRC-HCN-2026
+  title: "Décrets présidentiels JO n° 81 du 22 novembre 2026 : ANCE, ANDCD (centres de données), ANDSISN (SI et solutions numériques) sous tutelle du HCN"
+  url: https://maghrebemergent.news/fr/hcn-ance-andcd-andsisn-decrets-numerisation/
+  status: verified_secondary
+  note: "No hosting obligation for administrations found, only an aim. Watch for ANDSISN reference architecture → future rule."
+
+- id: SRC-STARTUP
+  title: "Label start-up : D.E. 20-254 modifié par D.E. 25-311 du 1er décembre 2025 (JO n° 81) ; Loi 23-12 art. 41 et 58"
+  url: https://www.tsa-algerie.com/du-nouveau-pour-les-startups-en-algerie-ce-qui-change/
+  status: verified_secondary
+
+- id: SRC-OECD
+  title: "OCDE – Revue du système de passation des marchés publics en Algérie"
+  url: https://www.oecd.org/fr/publications/revue-du-systeme-de-passation-des-marches-publics-en-algerie_49802cd0-fr/full-report/optimiser-les-marches-publics-en-algerie-pour-une-plus-grande-efficience_35a972a2.html
+  status: verified_secondary
+  note: "Recommends 'ou équivalent' with standards, proportionate financial criteria for SMEs, market studies based on functional needs; notes buyers copy previous specs."
+
+- id: SRC-GUIDE-MF-2021
+  title: "Guide des marchés publics, édition 2021 (Ministère des Finances / OCDE)"
+  url: https://www.univ-mila.dz/wp-content/uploads/2024/11/Guide-des-marches-publics-Algerie-1.pdf
+  status: verified_secondary
+
+foreign_references:
+- {id: REF-CCAG-TIC, title: "CCAG-TIC (France, arrêté du 30 mars 2021)", url: "https://www.economie.gouv.fr/daj/commande-publique/reglementation-de-la-commande-publique/cahiers-des-clauses-administratives", use: "IP options, VA/VSR acceptance, reversibility. Not binding in Algeria."}
+- {id: REF-29148, title: "ISO/IEC/IEEE 29148 – requirements engineering", use: "Quality lens for REQ-* rules (necessary, unambiguous, verifiable, consistent). Never cited as a legal requirement."}
+- {id: REF-27001, title: "ISO/IEC 27001", use: "Optional proof of security measures (STD-010)."}
+- {id: REF-20000-ITIL, title: "ISO/IEC 20000 / ITIL", use: "SLA structure (IT-006, STD-011)."}
+- {id: REF-25010, title: "ISO/IEC 25010", use: "Non-functional requirement checklist (STD-013)."}
+- {id: REF-NFX50-151, title: "NF X50-151 (analyse fonctionnelle / CdCF)", use: "Method for guide mode: need → functions → criteria → level → flexibility."}
+
+open_questions_for_the_team:
+- "Are there implementing decrees of law 23-12 published in 2025–2026 that replace decree 15-247 (thresholds, guarantees, avances)? Check JORADP / the procurement portal."
+- "Has an Algerian CCAG for services or IT been adopted (law 23-12 art. 17)? If yes, IT-* rules can move to BLOQUANT where it imposes clauses."
+- "Is there a ministry-level CPTC or circular for IT purchases (HCN, Ministry of Finance)?"
+- "Get 10–20 more real IT CDCs (BOMOP, CEO network) to extend the corpus and calibrate severities."
+
+# --- v0.2: requirements-writing references (SOP 5). authority: standard > guide > vendor_guide > example
+references:
+- id: SRC-CTRLF5-SRS
+  title: "A Comprehensive Guide to Writing a Software Requirements Document for Companies and Start-ups (ControlF5)"
+  publisher: ControlF5
+  file: library/references/ctrlf5_srs_guide.txt
+  authority: vendor_guide
+  language: en
+  note: "10 steps with a CRM example per step. Basis for REQ-009..012 (with ISO/IEC/IEEE 29148). Uploaded by Ali on 2026-12-18."
+- id: REF-29148-SUMMARY
+  title: "ISO/IEC/IEEE 29148 – résumé interne des qualités d'une exigence"
+  file: library/references/iso29148_summary_fr.md
+  authority: guide
+  language: fr
+  note: "Our own summary, not the standard's text (the standard is paid). Shown as 'résumé interne'."

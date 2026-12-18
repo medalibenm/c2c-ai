@@ -1,0 +1,24 @@
+# DRAFT facts from the corpus notes (05_corpus_findings.yaml). Confirm against the PDF before trusting eval numbers.
+funding: budget_national
+connected_to_network: true
+personal_data: none
+provider_processes_data: false
+hosting: on_premise_buyer
+foreign_bidders_allowed: false
+price_type: ferme
+critical_service: false
+migration_existing_data: false
+integrations: []
+public_facing: false
+training_needed: null
+reserved_lot_startup_tpe: false
+lots_count: null
+duration_months: null
+users_count: null
+data_classification: interne
+amount_ttc_dzd: null
+buyer_type: banque_algerie
+nature: fournitures
+it_categories:
+- hardware
+procedure: ao_ouvert_capacites_minimales

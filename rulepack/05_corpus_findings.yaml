@@ -1,0 +1,181 @@
+# =====================================================================
+# Ouvrage – IT rule pack – CORPUS FINDINGS (real Algerian CDCs)
+# Version 0.1 – 2026-12-18
+#
+# Real public documents read during research. Each finding is linked to
+# the rule that should catch it → use as EVAL / regression test cases and
+# as few-shot examples in the audit prompt.
+# Findings come from an automated reading of the PDFs (some were OCR'd and
+# truncated). Re-check a finding against the PDF before showing it on stage.
+# =====================================================================
+
+documents:
+
+- id: DOC-ENP-2022
+  title: "ENP Alger – AO national ouvert avec capacités minimales n°002/2022 – automatisation de la bibliothèque (RFID, rayonnages, vidéosurveillance)"
+  url: https://www.enp.edu.dz/storage/2022/05/Cahier-des-charges-Bibliotheque-ENP.pdf
+  legal_basis_cited: "Décret 15-247 (art. 39, 40, 42, 44) ; code pénal art. 216 ; loi 06-01 ; ord. 03-03 ; D.E. 05-468"
+  structure: "Instructions aux soumissionnaires (art. 1–28) + formulaires + CPS (art. 1–26) + spécifications techniques + BPU + DQE"
+  good_practice: ["Lot 1 spécifié par normes (ISO 15693, ISO 18000-3) et performances", "Pénalités P = M×R/(10×D) plafonnées à 10 %", "Caution 5 % transformée en caution de garantie", "Paiement à 30 jours avec intérêts moratoires"]
+
+- id: DOC-USTO-2022
+  title: "Univ. Ouargla pour USTO Oran – consultation restreinte – serveur, NAS, bureautique (Erasmus+ DIGITAQ)"
+  url: https://www.univ-usto.dz/wp-content/uploads/2022/03/Cahier_Charges_USTO_20_02_2022.pdf
+  legal_basis_cited: "Décret 15-247 ; D.E. 04-191"
+  structure: "Instructions (art. 1–23) + CPS (art. 1–21) + CPT + mémoire technique + BPU + DQE"
+  note: "Donor-funded (Erasmus+): donor rules may apply (law 23-12 art. 11)."
+
+- id: DOC-RELIZANE-2024
+  title: "Univ. Relizane – AO national ouvert avec capacités minimales n°03/2024 – mobilier et équipements dont lot 04 informatique"
+  url: https://univ-relizane.dz/wp-content/uploads/2026/06/Cahier-des-charges-equip-1000PP.pdf
+  legal_basis_cited: "Décret 15-247 ; Loi 23-12 (citée avec erreurs) ; D.E. garantie 2013 ; ord. 03-03"
+  structure: "Instructions (art. 01–38) + CPS (préambule seulement dans l'extrait) + formulaires"
+
+- id: DOC-CERIST-2026
+  title: "CERIST – consultation – intégration d'un système de détection de similarité dans la plateforme ASJP"
+  url: https://www.cerist.dz/images/CDCConsultationSimilaritASJPpour2026.pdf
+  legal_basis_cited: "Loi 23-12 ; Décret 15-247"
+  good_practice: ["Besoin exprimé de façon fonctionnelle, sans marque", "Données hébergées exclusivement en Algérie", "Phase de tests de 3 semaines"]
+
+- id: DOC-BA-2026
+  title: "Banque d'Algérie – AO national ouvert avec capacités minimales n°02/2026 – 15 micro-ordinateurs portables (avis)"
+  url: https://www.bank-of-algeria.dz/stoodroa/2026/06/aao02FR-1.pdf
+  note: "Only the notice was read. Bank of Algeria may follow its own procurement rules (applicability of law 23-12 not verified)."
+
+- id: DOC-ENP-2020-INFO
+  title: "ENP Alger – consultation n°01/ENP/2020 – station multi-GPU et micro-ordinateurs"
+  url: https://www.enp.edu.dz/storage/2020/08/cahier-des-charges-informatique_2020-2.pdf
+  legal_basis_cited: "Décret 15-247 (art. 13, 14, 66, 67, 71, 73, 98, 122, 130-134, 145-155) ; code pénal ; lois 03-10, 04-02, 06-01, 90-11 ; ord. 03-03, 95-07 ; D.E. 05-468"
+  good_practice: ["Caution 5 % transformée en caution de garantie", "Pénalités plafonnées à 10 %", "Paiement à 30 jours + intérêts moratoires", "Formules proportionnelles pour garantie / délai"]
+
+- id: DOC-ENP-2020-LGMD
+  title: "ENP Alger – AO national ouvert n°003/2020 – équipements scientifiques du laboratoire LGMD (lots 2, 3, 5 avec logiciels / postes / VR)"
+  url: https://www.enp.edu.dz/storage/2020/10/Cahier-des-charges-LGMD-070320.pdf
+  legal_basis_cited: "Décret 15-247 ; code pénal ; D.E. 05-468 ; lois 04-02, 06-01, 03-10 ; ord. 95-07, 03-03"
+  good_practice: ["Clause d'équivalence pour normes et références catalogue (art. 25)", "Sous-traitance plafonnée à 40 %", "Recours avec délais"]
+
+- id: DOC-BEJAIA-2022
+  title: "Univ. Béjaïa – consultation restreinte – serveurs et NAS (Erasmus+ DIGITAQ)"
+  url: https://www.univ-bejaia.dz/doc/2022/DIGITAQ_Parten_Cah_Cha_Equip_U_2022.pdf
+  legal_basis_cited: "Décret 15-247 ; D.E. 04-191 ; loi 03-10 ; code civil"
+  note: "Same template as DOC-USTO-2022, still naming Ouargla University in the header: copy-paste between institutions."
+
+- id: DOC-ENTV-2026
+  title: "ENTV – relance de consultation – réhabilitation et extension du réseau informatique, station régionale de Béchar"
+  url: https://entv.dz/sites/default/files/2026-09/RELANCE-CONSULTATION-RESEAU-BECHAR.pdf
+  legal_basis_cited: "Aucun"
+  good_practice: ["Normes techniques citées (Cat 6a, OM4, 1000BASE-T, 10GBASE-T)", "Aucune marque citée", "SAV 36 mois"]
+
+- id: DOC-CONSTANTINE3-2025
+  title: "Univ. Constantine 3 – consultation n°01/2025 après infructuosité – équipements informatiques technopole"
+  url: https://univ-constantine3.dz/wp-content/uploads/2025/05/consultation-n°012025-equipement-informatiques-apres-infructuosite.pdf
+  note: "Scanned, partly garbled; technical annexes not in the extract."
+
+- id: DOC-UOEB-2024
+  title: "Univ. Oum El Bouaghi – avis de consultation n°06/UOEB/BM/2024 – équipements de laboratoire, lot 2 informatique"
+  url: https://www.univ-oeb.dz/wp-content/uploads/2024/05/Avis-de-Consultation-en-Francais-1-2.pdf
+  note: "Notice only."
+
+- id: DOC-BA-2023
+  title: "Banque d'Algérie – AO national ouvert n°17/2023 – serveurs, baies de stockage et licences (avis)"
+  url: https://www.bank-of-algeria.dz/stoodroa/2023/10/aao03102023fr.pdf
+
+- id: DOC-BA-2026-RESEAU
+  title: "Banque d'Algérie – AO national ouvert n°06/2026 – équipements réseau WAN & LAN (avis)"
+  url: https://www.bank-of-algeria.dz/stoodroa/2026/09/aao06FR.pdf
+
+findings:
+
+- {id: CORPUS-ENP-01, doc: DOC-ENP-2022, rule: [LEG-009, REQ-004, IT-009], text: "Délais de livraison et durées de garantie laissés en blanc dans le projet de marché, alors que la garantie est notée."}
+- {id: CORPUS-ENP-02, doc: DOC-ENP-2022, rule: [REQ-007], text: "Article 20 numéroté deux fois ; total du lot 1 mal étiqueté dans la section du lot 3."}
+- {id: CORPUS-ENP-03, doc: DOC-ENP-2022, rule: [LEG-001, REQ-006], text: "L'art. 24 interdit d'orienter vers un produit, mais le lot 3 cite des marques/modèles (disque Western Digital, câble KX7) sans « ou équivalent »."}
+- {id: CORPUS-ENP-04, doc: DOC-ENP-2022, rule: [SEC-001, DAT-001], text: "Vidéosurveillance et données de prêt (personnelles) sans aucune clause de sécurité ni de protection des données."}
+- {id: CORPUS-ENP-05, doc: DOC-ENP-2022, rule: [IT-007], text: "Seul un bref « test des équipements » (art. 15) ; pas de protocole de recette."}
+- {id: CORPUS-ENP-06, doc: DOC-ENP-2022, rule: [IT-013], text: "Compatibilité Syngeb et PMB exigée (justification valable) mais interfaces non spécifiées."}
+- {id: CORPUS-ENP-07, doc: DOC-ENP-2022, rule: [REQ-001], text: "« design moderne », « capacité de lecture multiple » non mesurables."}
+- {id: CORPUS-ENP-08, doc: DOC-ENP-2022, rule: [STD-014], text: "Bon exemple : RFID spécifiée par ISO 15693 / ISO 18000-3, 13,56 MHz."}
+- {id: CORPUS-ENP-09, doc: DOC-ENP-2022, rule: [LEG-004], text: "Lot 3 noté différemment (classement au prix le plus bas sans formule) des lots 1 et 2."}
+
+- {id: CORPUS-USTO-01, doc: DOC-USTO-2022, rule: [LEG-001, REQ-001], text: "« Marque reconnue haute gamme » puis pièces HPE, Intel Xeon Gold 5218, Seagate IronWolf, sans « ou équivalent »."}
+- {id: CORPUS-USTO-02, doc: DOC-USTO-2022, rule: [LEG-025], text: "En-tête Université de Ouargla, objet et projet de marché au nom de l'USTO."}
+- {id: CORPUS-USTO-03, doc: DOC-USTO-2022, rule: [LEG-007], text: "Aucune pénalité de retard ; seulement résiliation après mise en demeure."}
+- {id: CORPUS-USTO-04, doc: DOC-USTO-2022, rule: [LEG-016, IT-009], text: "Pas de caution de bonne exécution ; garantie minimale 24 mois mais durée proposée laissée en blanc."}
+- {id: CORPUS-USTO-05, doc: DOC-USTO-2022, rule: [SEC-001], text: "Infrastructure hyperconvergée sans aucune exigence de sécurité des données."}
+- {id: CORPUS-USTO-06, doc: DOC-USTO-2022, rule: [IT-003, IT-004], text: "Hyperviseur par abonnement sans durée ; Windows 10 Pro sans conditions de licence."}
+- {id: CORPUS-USTO-07, doc: DOC-USTO-2022, rule: [IT-006], text: "« Remplacement avancé du matériel » sans délais."}
+- {id: CORPUS-USTO-08, doc: DOC-USTO-2022, rule: [IT-007], text: "Aucun test d'acceptation décrit."}
+- {id: CORPUS-USTO-09, doc: DOC-USTO-2022, rule: [REQ-003], text: "Onduleur « 1500 kVA » (CPT) vs « 1500 VA » (BPU) vs 10 kVA (grille) ; quatre onduleurs en parallèle vs un seul noté."}
+
+- {id: CORPUS-RELIZANE-01, doc: DOC-RELIZANE-2024, rule: [LEG-004], text: "En-tête « moyens matériels : 07 points » alors que le total du critère vaut 15."}
+- {id: CORPUS-RELIZANE-02, doc: DOC-RELIZANE-2024, rule: [LEG-003], text: "15 points pour les moyens humains et matériels (personnel, véhicules) du soumissionnaire."}
+- {id: CORPUS-RELIZANE-03, doc: DOC-RELIZANE-2024, rule: [LEG-024], text: "Loi 23-12 citée « 12-23 » / « 12-25 », dates hégiriennes incohérentes."}
+- {id: CORPUS-RELIZANE-04, doc: DOC-RELIZANE-2024, rule: [LEG-026], text: "Lot 08 réservé micro-entreprises/start-ups sans seuil d'éligibilité."}
+- {id: CORPUS-RELIZANE-05, doc: DOC-RELIZANE-2024, rule: [REQ-001, REQ-002], text: "Caractéristiques (30 pts) notées « excellent/bon/acceptable » ; préférence pour « équipements de notoriété reconnue »."}
+- {id: CORPUS-RELIZANE-06, doc: DOC-RELIZANE-2024, rule: [REQ-006], text: "Art. 24 tolère 5 % d'écart de prix mais rejette tout changement de prix hors correction."}
+
+- {id: CORPUS-CERIST-01, doc: DOC-CERIST-2026, rule: [LEG-002], text: "Aucun critère d'évaluation ni pondération visible."}
+- {id: CORPUS-CERIST-02, doc: DOC-CERIST-2026, rule: [LEG-007, IT-006], text: "Service en ligne sans SLA ni pénalités."}
+- {id: CORPUS-CERIST-03, doc: DOC-CERIST-2026, rule: [DAT-004], text: "Bon exemple : données stockées « exclusivement » sur des serveurs en Algérie."}
+- {id: CORPUS-CERIST-04, doc: DOC-CERIST-2026, rule: [IT-016, IT-001], text: "Développement « sur mesure » sans périmètre, coût, critère d'acceptation ni propriété."}
+- {id: CORPUS-CERIST-05, doc: DOC-CERIST-2026, rule: [IT-003], text: "Aucun modèle de licence / durée d'abonnement."}
+- {id: CORPUS-CERIST-06, doc: DOC-CERIST-2026, rule: [REQ-003], text: "≥ 1 000 documents/jour (≈ 365 000/an) vs 70 000 articles/an annoncés."}
+
+- {id: CORPUS-BA-01, doc: DOC-BA-2026, rule: [IT-017], text: "Agrément constructeur exigé (acceptable si justifié par la garantie constructeur)."}
+- {id: CORPUS-BA-02, doc: DOC-BA-2026, rule: [REQ-008], text: "Chiffre d'affaires moyen ≥ 100 % du montant de l'offre."}
+
+- {id: CORPUS-ENP20-01, doc: DOC-ENP-2020-INFO, rule: [LEG-001], text: "« GeForce RTX 2080 Ti (Blower-Style) », « NVIDIA NVLink » sans « ou équivalent »."}
+- {id: CORPUS-ENP20-02, doc: DOC-ENP-2020-INFO, rule: [REQ-001], text: "« Intel Core i7 » sans génération ; « RAM 16 GB (ou plus) », « (extensible) » sans valeur."}
+- {id: CORPUS-ENP20-03, doc: DOC-ENP-2020-INFO, rule: [REQ-004, LEG-009, IT-009], text: "Délai de livraison, durée de garantie, durée du SAV et délai de remplacement laissés en blanc."}
+- {id: CORPUS-ENP20-04, doc: DOC-ENP-2020-INFO, rule: [REQ-006], text: "Ouverture des plis « à 13h » puis « à 03H »."}
+- {id: CORPUS-ENP20-05, doc: DOC-ENP-2020-INFO, rule: [LEG-003], text: "Art. 16 note le statut et les références de l'entreprise."}
+- {id: CORPUS-ENP20-06, doc: DOC-ENP-2020-INFO, rule: [REQ-006, LEG-025], text: "Règle d'élimination sur la garantie « de l'écran » alors qu'aucun écran n'est demandé : copier-coller d'un autre CDC."}
+- {id: CORPUS-ENP20-07, doc: DOC-ENP-2020-INFO, rule: [LEG-004], text: "Renvoi à une « note minimale prévue au cahier des charges » jamais fixée ; barème sur 90 (60 + 30)."}
+- {id: CORPUS-ENP20-08, doc: DOC-ENP-2020-INFO, rule: [REQ-002], text: "« 20 points + 2 points par technologie supérieure » sans définir « technologie supérieure »."}
+- {id: CORPUS-ENP20-09, doc: DOC-ENP-2020-INFO, rule: [IT-003, IT-007], text: "Aucune clause de licence (système d'exploitation) ni protocole de recette."}
+
+- {id: CORPUS-LGMD-01, doc: DOC-ENP-2020-LGMD, rule: [LEG-001, IT-003], text: "« Software agreement for Dynamic Studio » : produit nommé, sans nombre de licences, version ni durée."}
+- {id: CORPUS-LGMD-02, doc: DOC-ENP-2020-LGMD, rule: [REQ-001], text: "« PC Portable avec performance adaptée au besoin de l'équipement » ; « GTX 1060 … OU VERSION SUPERIEURE »."}
+- {id: CORPUS-LGMD-03, doc: DOC-ENP-2020-LGMD, rule: [REQ-003], text: "Casque VR « 128 G » (unité ambiguë)."}
+- {id: CORPUS-LGMD-04, doc: DOC-ENP-2020-LGMD, rule: [REQ-006], text: "Réparation sous « un (01) mois » (art. 18) contre remplacement « inférieur à 45 jours » (art. 16)."}
+- {id: CORPUS-LGMD-05, doc: DOC-ENP-2020-LGMD, rule: [LEG-004], text: "« Note minimale prévue au cahier des charges » jamais fixée ; seuil de 60 points ailleurs sans lien."}
+- {id: CORPUS-LGMD-06, doc: DOC-ENP-2020-LGMD, rule: [STD-001, REQ-001], text: "« Normes internationales en vigueur … etc. » sans norme nommée."}
+
+- {id: CORPUS-BEJ-01, doc: DOC-BEJAIA-2022, rule: [LEG-025], text: "Acheteur Université de Béjaïa, mais l'en-tête, des articles et le DQE nomment l'Université de Ouargla (modèle réutilisé)."}
+- {id: CORPUS-BEJ-02, doc: DOC-BEJAIA-2022, rule: [LEG-001], text: "« Seagate IronWolf », « HPE », « Gold 5218 Intel Xeon » sans « ou équivalent »."}
+- {id: CORPUS-BEJ-03, doc: DOC-BEJAIA-2022, rule: [REQ-006, LEG-004], text: "Garantie minimale 24 mois (CPS) mais 0 point jusqu'à 36 mois (grille)."}
+- {id: CORPUS-BEJ-04, doc: DOC-BEJAIA-2022, rule: [REQ-006], text: "Montant déclaré exonéré (art. 17) mais TVA 19 % ajoutée dans le DQE."}
+- {id: CORPUS-BEJ-05, doc: DOC-BEJAIA-2022, rule: [REQ-003], text: "Le CPT demande une infrastructure hyperconvergée, le BPU liste un serveur et un NAS séparés."}
+- {id: CORPUS-BEJ-06, doc: DOC-BEJAIA-2022, rule: [LEG-007, LEG-016, IT-007, IT-003], text: "Ni pénalités, ni caution, ni recette, ni conditions de licence de l'hyperviseur."}
+- {id: CORPUS-BEJ-07, doc: DOC-BEJAIA-2022, rule: [LEG-015], text: "La confidentialité ne lie que les agents de contrôle, pas le titulaire."}
+
+- {id: CORPUS-ENTV-01, doc: DOC-ENTV-2026, rule: [LEG-024], text: "Aucun texte juridique cité."}
+- {id: CORPUS-ENTV-02, doc: DOC-ENTV-2026, rule: [REQ-004], text: "« Nombre de prises manquantes » et « nombre actuel de prises » vides."}
+- {id: CORPUS-ENTV-03, doc: DOC-ENTV-2026, rule: [REQ-001, STD-001], text: "« selon les normes en vigueur », « conformes aux standards reconnus », « délai le plus court possible »."}
+- {id: CORPUS-ENTV-04, doc: DOC-ENTV-2026, rule: [IT-013], text: "« parfaitement compatibles avec la configuration existante » sans décrire l'existant."}
+- {id: CORPUS-ENTV-05, doc: DOC-ENTV-2026, rule: [LEG-002, LEG-007, IT-006, IT-007], text: "Pas de grille de notation, pas de pénalités, SAV 36 mois sans délais, recette réduite à « test du bon fonctionnement »."}
+- {id: CORPUS-ENTV-06, doc: DOC-ENTV-2026, rule: [SEC-001], text: "VLAN et politique de sécurité évoqués sans exigence de sécurité précise."}
+- {id: CORPUS-ENTV-07, doc: DOC-ENTV-2026, rule: [STD-014], text: "Bon exemple : Cat 6a, OM4, 10GBASE-T, aucune marque."}
+
+- {id: CORPUS-C3-01, doc: DOC-CONSTANTINE3-2025, rule: [LEG-024], text: "Aucun texte juridique cité dans l'extrait."}
+- {id: CORPUS-C3-02, doc: DOC-CONSTANTINE3-2025, rule: [REQ-008, REQ-001], text: "« doit être solvable et pouvoir supporter tous les frais » sans seuil chiffré."}
+- {id: CORPUS-C3-03, doc: DOC-CONSTANTINE3-2025, rule: [LEG-002], text: "Aucune grille, pondération technique/financière ni note minimale."}
+- {id: CORPUS-C3-04, doc: DOC-CONSTANTINE3-2025, rule: [REQ-007], text: "Annexe V puis annexe VII ; l'annexe VI n'existe pas."}
+
+- {id: CORPUS-UOEB-01, doc: DOC-UOEB-2024, rule: [LEG-024], text: "Aucun texte de passation cité."}
+- {id: CORPUS-UOEB-02, doc: DOC-UOEB-2024, rule: [LEG-021], text: "« l'écoulement légal de la durée de recours » sans durée."}
+- {id: CORPUS-UOEB-03, doc: DOC-UOEB-2024, rule: [REQ-008], text: "« projet similaire » non défini ; bilans visés par la banque et liste de moyens par huissier."}
+
+- {id: CORPUS-BA23-01, doc: DOC-BA-2023, rule: [IT-017, LEG-001], text: "Soumissionnaires « agréés par un fabricant ou un constructeur, de renommée mondiale »."}
+- {id: CORPUS-BA23-02, doc: DOC-BA-2023, rule: [REQ-008], text: "Chiffre d'affaires moyen ≥ 100 % du montant de l'offre."}
+- {id: CORPUS-BA26-01, doc: DOC-BA-2026-RESEAU, rule: [LEG-025], text: "Adresse « 17, Boulevard Belkaçemi » en en-tête contre « 71, Bd Belgacemi » plus loin."}
+- {id: CORPUS-BA26-02, doc: DOC-BA-2026-RESEAU, rule: [REQ-008], text: "Bon contre-exemple : chiffre d'affaires ≥ 30 % de l'offre (proportionné, à comparer à BA 2023 : 100 %)."}
+
+# Recurring patterns across the corpus (useful for the pitch):
+patterns:
+- "13 documents: 9 full or near-full CDCs + 4 notices only. 2020–2026, universities, ENP, CERIST, ENTV, Banque d'Algérie."
+- "7 of the 8 full CDCs whose specs we could read name a brand/model or use vague specs without « ou équivalent » (CERIST is the exception)."
+- "8 of 9 lack most IT clauses (licence terms, SLA, recette protocol, IP, security); CERIST has some."
+- "All 9 have at least one blank or inconsistent value (délai, garantie, units, volumes, scoring thresholds, buyer name)."
+- "None has a personal-data clause; only CERIST requires hosting in Algeria."
+- "Templates are copied between institutions (USTO/Béjaïa still name Ouargla; ENP 2020 eliminates offers on a screen that isn't ordered)."
+- "Gap: no public custom-software-development CDC found online. Those dossiers are rarely published; get them from the CEO's network or a paid aggregator (DZtenders)."

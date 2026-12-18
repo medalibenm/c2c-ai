@@ -1,0 +1,27 @@
+# DRAFT facts from the corpus notes (05_corpus_findings.yaml). Confirm against the PDF before trusting eval numbers.
+funding: budget_national
+connected_to_network: true
+personal_data: ordinary
+provider_processes_data: true
+hosting: provider_in_algeria
+foreign_bidders_allowed: false
+price_type: ferme
+critical_service: true
+migration_existing_data: false
+integrations: []
+public_facing: true
+training_needed: null
+reserved_lot_startup_tpe: false
+lots_count: null
+duration_months: null
+users_count: null
+data_classification: interne
+amount_ttc_dzd: null
+buyer_type: epst_universite
+nature: services
+it_categories:
+- saas
+- custom_dev
+- integration
+- hosting
+procedure: consultation

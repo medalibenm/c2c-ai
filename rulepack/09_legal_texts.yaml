@@ -1,0 +1,78 @@
+# =====================================================================
+# Ouvrage – IT rule pack – LEGAL TEXTS (article lookup for findings)
+# Version 0.2 – 2026-12-18
+#
+# One entry per article (or reference) cited by a rule. Rules point here
+# with `legal_refs: [id, …]` in 02_rules.yaml, so every finding shows the
+# exact article by LOOKUP, not by search. The same entries are indexed for
+# RAG, used ONLY for free-form questions about the law ("Ask the law").
+#
+#   id          stable id: <INSTRUMENT>-ART-<n>
+#   instrument  short name of the text
+#   article     article number as written in the text
+#   title       short FR label
+#   text        OFFICIAL text of the article. null = not pasted yet.
+#               → TODO legal reviewer: paste from the JORADP / official PDF
+#                 (sources in 07_sources.yaml). Never paste a paraphrase here.
+#   quote       short official wording already confirmed in the rule pack
+#               (shown in quotes in the UI), or null
+#   summary     our FR paraphrase, shown as "Résumé (non officiel)"
+#   status      verified_primary | verified_secondary | to_verify | reference
+#   source      id in 07_sources.yaml
+#
+# The UI must show `text` when present, else `quote` + `summary` labelled
+# "résumé non officiel", plus the status badge.
+# =====================================================================
+
+articles:
+
+# ------------------------- Loi 23-12 (5 août 2023) -------------------
+- {id: LOI-23-12-ART-5, instrument: "Loi 23-12", article: "5", title: "Principes : libre accès, égalité de traitement, transparence", text: null, quote: null, summary: "Les marchés publics respectent les principes de liberté d'accès à la commande publique, d'égalité de traitement des candidats et de transparence des procédures.", status: verified_primary, source: SRC-LOI-23-12}
+- {id: LOI-23-12-ART-11, instrument: "Loi 23-12", article: "11", title: "Marchés financés par un bailleur international", text: null, quote: null, summary: "Les projets financés par un bailleur de fonds international peuvent suivre les règles du bailleur, selon l'accord de financement.", status: verified_secondary, source: SRC-LOI-23-12}
+- {id: LOI-23-12-ART-16, instrument: "Loi 23-12", article: "16", title: "Spécifications non orientées", text: null, quote: "ne doivent pas être orientées vers un produit ou un opérateur économique déterminé", summary: "Les spécifications techniques ne peuvent pas désigner une marque, un produit ou un opérateur ; elles se fondent sur des performances ou des exigences fonctionnelles.", status: verified_primary, source: SRC-LOI-23-12}
+- {id: LOI-23-12-ART-17, instrument: "Loi 23-12", article: "17", title: "Cahiers des clauses administratives générales (CCAG)", text: null, quote: null, summary: "Les CCAG sont fixés par voie réglementaire. Aucun CCAG services / informatique n'a été trouvé (seul le CCAG travaux de 1964).", status: verified_primary, source: SRC-LOI-23-12}
+- {id: LOI-23-12-ART-18, instrument: "Loi 23-12", article: "18", title: "Procédure de consultation sous les seuils", text: null, quote: null, summary: "La consultation est réservée aux besoins dont le montant est inférieur aux seuils fixés par voie réglementaire ; au-delà, l'appel d'offres est la règle.", status: verified_primary, source: SRC-LOI-23-12}
+- {id: LOI-23-12-ART-29, instrument: "Loi 23-12", article: "29", title: "Allotissement", text: null, quote: null, summary: "Le besoin peut être alloti ; le choix est prévu au cahier des charges et motivé.", status: verified_primary, source: SRC-LOI-23-12}
+- {id: LOI-23-12-ART-53, instrument: "Loi 23-12", article: "53", title: "Critères d'attribution et pondération dans le cahier des charges", text: null, quote: null, summary: "Les critères de choix de l'offre et leur pondération sont indiqués dans le cahier des charges.", status: verified_primary, source: SRC-LOI-23-12}
+- {id: LOI-23-12-ART-54, instrument: "Loi 23-12", article: "54", title: "Pas de négociation dans l'appel d'offres", text: null, quote: null, summary: "Aucune négociation n'est admise avec les soumissionnaires dans une procédure d'appel d'offres.", status: verified_secondary, source: SRC-LOI-23-12}
+- {id: LOI-23-12-ART-56, instrument: "Loi 23-12", article: "56", title: "Recours", text: null, quote: null, summary: "Le soumissionnaire peut introduire un recours contre l'attribution provisoire devant la commission des marchés compétente.", status: verified_primary, source: SRC-LOI-23-12}
+- {id: LOI-23-12-ART-58, instrument: "Loi 23-12", article: "58", title: "Part réservée aux TPE/PME et start-ups", text: null, quote: null, summary: "Une part pouvant aller jusqu'à 20 % des besoins peut être réservée aux micro-entreprises, PME et start-ups labellisées.", status: verified_primary, source: SRC-LOI-23-12}
+- {id: LOI-23-12-ART-62, instrument: "Loi 23-12", article: "62", title: "Marge de préférence nationale", text: null, quote: null, summary: "Une marge de préférence (25 %) est accordée aux produits d'origine algérienne et aux entreprises de droit algérien ; l'appel d'offres en indique la méthode.", status: verified_primary, source: SRC-PREFERENCE}
+- {id: LOI-23-12-ART-72, instrument: "Loi 23-12", article: "72", title: "Visas du marché", text: null, quote: null, summary: "Le marché vise la loi et la réglementation en vigueur.", status: verified_primary, source: SRC-LOI-23-12}
+- {id: LOI-23-12-ART-74, instrument: "Loi 23-12", article: "74", title: "Nature du prix", text: null, quote: null, summary: "Le prix est ferme, révisable ou actualisable ; le marché le précise.", status: verified_primary, source: SRC-LOI-23-12}
+- {id: LOI-23-12-ART-75, instrument: "Loi 23-12", article: "75", title: "Limites de la révision des prix", text: null, quote: null, summary: "Pas de révision des prix sous les seuils, pour les marchés de moins de 3 mois, ni pendant la validité des offres.", status: verified_primary, source: SRC-LOI-23-12}
+- {id: LOI-23-12-ART-79, instrument: "Loi 23-12", article: "79", title: "Clause de contrôle des coûts", text: null, quote: null, summary: "Le marché peut contenir une clause obligeant le titulaire à fournir les éléments permettant le contrôle des coûts (portée à confirmer).", status: verified_primary, source: SRC-LOI-23-12}
+- {id: LOI-23-12-ART-82, instrument: "Loi 23-12", article: "82", title: "Sous-traitance", text: null, quote: null, summary: "La sous-traitance ne peut dépasser 40 % du montant ; un soumissionnaire étranger seul confie au moins 30 % à des entreprises de droit algérien, sauf justification.", status: verified_primary, source: SRC-LOI-23-12}
+- {id: LOI-23-12-ART-84, instrument: "Loi 23-12", article: "84", title: "Pénalités contractuelles", text: null, quote: null, summary: "Le non-respect des délais ou obligations expose le titulaire aux pénalités prévues au marché.", status: verified_primary, source: SRC-LOI-23-12}
+- {id: LOI-23-12-ART-87, instrument: "Loi 23-12", article: "87", title: "Règlement des litiges", text: null, quote: null, summary: "Le cahier des charges prévoit un mécanisme de règlement amiable des litiges.", status: verified_primary, source: SRC-LOI-23-12}
+- {id: LOI-23-12-ART-112, instrument: "Loi 23-12", article: "112", title: "Maintien des textes réglementaires antérieurs", text: null, quote: null, summary: "Les dispositions réglementaires antérieures (dont le décret 15-247) restent applicables jusqu'à la publication des nouveaux textes d'application.", status: verified_primary, source: SRC-LOI-23-12}
+
+# ------------------------- Décret présidentiel 15-247 ---------------
+- {id: DP-15-247-ART-13, instrument: "Décret 15-247", article: "13", title: "Seuils de passation", text: null, quote: null, summary: "Seuils : 12 000 000 DA TTC (travaux, fournitures), 6 000 000 DA TTC (études, services). À reconfirmer (texte postérieur possible).", status: to_verify, source: SRC-THRESHOLDS}
+- {id: DP-15-247-ART-22, instrument: "Décret 15-247", article: "22", title: "Montants TTC", text: null, quote: null, summary: "Les seuils s'apprécient toutes taxes comprises.", status: verified_primary, source: SRC-DP-15-247}
+- {id: DP-15-247-ART-27, instrument: "Décret 15-247", article: "27", title: "Spécifications techniques", text: null, quote: "ne doivent pas être orientées vers un produit ou un opérateur économique déterminé", summary: "Le besoin est défini par des spécifications techniques détaillées sur la base de normes, de performances ou d'exigences fonctionnelles.", status: verified_primary, source: SRC-DP-15-247}
+- {id: DP-15-247-ART-31, instrument: "Décret 15-247", article: "31", title: "Allotissement", text: null, quote: null, summary: "L'allotissement est prévu au cahier des charges et motivé.", status: verified_primary, source: SRC-DP-15-247}
+- {id: DP-15-247-ART-64, instrument: "Décret 15-247", article: "64", title: "Contenu du dossier de consultation", text: null, quote: null, summary: "Le dossier décrit précisément l'objet et contient notamment la durée de validité des offres.", status: verified_primary, source: SRC-DP-15-247}
+- {id: DP-15-247-ART-78, instrument: "Décret 15-247", article: "78", title: "Critères de choix", text: null, quote: "doivent être obligatoirement mentionnés", summary: "Les critères de choix et leur pondération sont obligatoirement mentionnés dans le cahier des charges ; les capacités des candidats ne constituent pas un critère de choix de l'offre.", status: verified_primary, source: SRC-DP-15-247}
+- {id: DP-15-247-ART-79, instrument: "Décret 15-247", article: "79", title: "Système d'évaluation", text: null, quote: null, summary: "Le système d'évaluation est adapté à la nature et à la complexité du besoin et publié.", status: verified_primary, source: SRC-DP-15-247}
+- {id: DP-15-247-ART-83, instrument: "Décret 15-247", article: "83", title: "Marge de préférence (25 %)", text: null, quote: null, summary: "Marge de 25 % pour les produits d'origine algérienne et les entreprises de droit algérien à capitaux majoritairement nationaux résidents.", status: verified_primary, source: SRC-PREFERENCE}
+- {id: DP-15-247-ART-95, instrument: "Décret 15-247", article: "95", title: "Mentions obligatoires du marché", text: null, quote: "le taux des pénalités financières, les modalités de leur calcul et les conditions de leur application", summary: "Le marché mentionne notamment : délai d'exécution, conditions de règlement, pénalités (taux, calcul, application), conditions de réception, de résiliation, règlement des litiges, clauses de secret et de confidentialité, actualisation et révision des prix.", status: verified_primary, source: SRC-DP-15-247}
+- {id: DP-15-247-ART-97, instrument: "Décret 15-247", article: "97", title: "Formule de révision obligatoire", text: null, quote: null, summary: "Un prix révisable impose une formule de révision au marché.", status: verified_primary, source: SRC-DP-15-247}
+- {id: DP-15-247-ART-102, instrument: "Décret 15-247", article: "102", title: "Partie fixe de la formule (≥ 15 %)", text: null, quote: null, summary: "La formule de révision comporte une partie fixe d'au moins 15 %.", status: verified_primary, source: SRC-DP-15-247}
+- {id: DP-15-247-AVANCES, instrument: "Décret 15-247", article: "section avances", title: "Avance forfaitaire (max 15 %)", text: null, quote: null, summary: "L'avance forfaitaire ne peut dépasser 15 % du prix initial (source secondaire, article exact à confirmer).", status: verified_secondary, source: SRC-DP-15-247}
+- {id: DP-15-247-GARANTIES, instrument: "Décret 15-247", article: "section garanties", title: "Caution de bonne exécution (5–10 %)", text: null, quote: null, summary: "Caution de bonne exécution entre 5 % et 10 % du montant ; dispense possible si le délai ne dépasse pas 3 mois (source secondaire).", status: verified_secondary, source: SRC-DP-15-247}
+- {id: DP-15-247-ART-122, instrument: "Décret 15-247", article: "122", title: "Mandatement sous 30 jours", text: null, quote: null, summary: "Le mandatement intervient dans les 30 jours ; le retard ouvre droit à des intérêts moratoires (source secondaire).", status: verified_secondary, source: SRC-DP-15-247}
+- {id: DP-15-247-ART-147, instrument: "Décret 15-247", article: "147", title: "Pénalités (plafond de pratique 10 %)", text: null, quote: null, summary: "Pénalités contractuelles ; plafond de 10 % du montant observé dans la pratique et les supports de cours (source secondaire).", status: verified_secondary, source: SRC-DP-15-247}
+- {id: DP-15-247-ART-148, instrument: "Décret 15-247", article: "148", title: "Réception provisoire et définitive", text: null, quote: null, summary: "La réception provisoire puis définitive est constatée par procès-verbal.", status: verified_primary, source: SRC-DP-15-247}
+
+# ------------------------- Données personnelles / cybersécurité -----
+- {id: LOI-18-07-ART-38-40, instrument: "Loi 18-07 (mod. 25-11)", article: "38-40", title: "Sous-traitant : contrat écrit, instructions, sécurité", text: null, quote: null, summary: "Le sous-traitant agit sur instruction du responsable, par contrat écrit, et présente des garanties suffisantes de sécurité et de confidentialité.", status: verified_secondary, source: SRC-LOI-18-07}
+- {id: LOI-18-07-ART-45BIS8, instrument: "Loi 18-07 (mod. 25-11)", article: "45 bis 8", title: "Notification des violations", text: null, quote: null, summary: "Le responsable notifie l'ANPDP sous 5 jours ; le sous-traitant prévient le responsable sans délai.", status: verified_secondary, source: SRC-LOI-18-07}
+- {id: LOI-18-07-ART-45BIS13, instrument: "Loi 18-07 (mod. 25-11)", article: "45 bis 13-14", title: "Transfert vers l'étranger", text: null, quote: null, summary: "Le transfert de données vers un État étranger est soumis à autorisation de l'ANPDP et à un niveau de protection adéquat.", status: verified_secondary, source: SRC-LOI-18-07}
+- {id: ARPT-48-2017, instrument: "Décision ARPT 48/SP/PC/ARPT/17", article: "—", title: "Hébergeurs cloud : données sur le territoire national", text: null, quote: null, summary: "Les hébergeurs cloud conservent les données de leurs clients sur le territoire national.", status: verified_secondary, source: SRC-ARPCE-48}
+- {id: DP-26-07, instrument: "Décret présidentiel 26-07", article: "—", title: "Cybersécurité des institutions publiques", text: null, quote: null, summary: "Les institutions intègrent des exigences de sécurité et de confidentialité dans les contrats avec les prestataires, signalent sans délai les incidents et font auditer leurs SI.", status: verified_secondary, source: SRC-DP-26-07}
+
+# ------------------------- References (not law) ---------------------
+- {id: REF-CCAG-TIC, instrument: "CCAG-TIC (France, 2021)", article: "—", title: "Référence étrangère : PI, VA/VSR, réversibilité", text: null, quote: null, summary: "Référence française non contraignante en Algérie ; utilisée faute de CCAG informatique algérien.", status: reference, source: REF-CCAG-TIC}
+- {id: REF-ISO-29148, instrument: "ISO/IEC/IEEE 29148", article: "—", title: "Qualité des exigences", text: null, quote: null, summary: "Une exigence est nécessaire, singulière, non ambiguë, vérifiable, cohérente et identifiée. Référence qualité, jamais une obligation légale.", status: reference, source: REF-29148}
+- {id: REF-CTRLF5-SRS, instrument: "Guide SRS ctrlf5", article: "étapes 1-10", title: "Guide de rédaction d'un document d'exigences", text: null, quote: null, summary: "Méthode en 10 étapes : objet et périmètre, parties prenantes, exigences fonctionnelles et non fonctionnelles, priorisation, cas d'usage, architecture, cibles non fonctionnelles, hypothèses et contraintes, critères d'acceptation, revue.", status: reference, source: SRC-CTRLF5-SRS}

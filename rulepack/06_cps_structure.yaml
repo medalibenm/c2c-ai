@@ -1,0 +1,439 @@
+# =====================================================================
+# Ouvrage – IT rule pack – STANDARD STRUCTURE of an IT cahier des charges
+# Version 0.2 – 2026-12-18
+#
+# Built from the structure observed in the corpus (ENP, USTO, Relizane:
+# Instructions + CPS + CPT + BPU/DQE + forms) and completed with IT
+# sections. Used by Guide mode as the generation skeleton and by Audit mode
+# to map the uploaded document's sections (structural checks).
+#
+# `id`        stable section id (used by 08_fields.yaml `section`)
+# `required`  always | if:<expression over facts> | optional
+# `clause`    default model in 03_clause_library.yaml
+# `rules`     rules that check this section
+# `aliases`   heading variants, normalised (lowercase, no accents, no article
+#             number). Tier 1 of section matching (rapidfuzz on the heading).
+# `key_terms` distinctive body words. Tier 2 (scored on the section body).
+# `reference_topics`  topics of the requirements-writing reference library
+#             (SOP 5) retrieved when drafting / explaining this section.
+# v0.2: added id, aliases, key_terms, reference_topics; added CPT sections
+#       "Parties prenantes", "Hypothèses et contraintes", "Critères
+#       d'acceptation" (REQ-012).
+# =====================================================================
+
+document:
+
+- part: A
+  title: "Instructions aux soumissionnaires"
+  sections:
+  - id: A.objet
+    title: "Objet de l'appel d'offres / de la consultation"
+    required: always
+    aliases: ["objet de l'appel d'offres", "objet de la consultation", "objet de l'avis", "objet"]
+    key_terms: ["a pour objet", "acquisition", "fourniture"]
+    reference_topics: [scope]
+  - id: A.mode_passation
+    title: "Mode de passation"
+    required: always
+    rules: [LEG-022]
+    aliases: ["mode de passation", "procedure de passation", "mode de consultation", "procedure"]
+    key_terms: ["appel d'offres national ouvert", "consultation", "capacites minimales"]
+  - id: A.allotissement
+    title: "Allotissement"
+    required: "if: lots_count is not None and lots_count > 1"
+    rules: [LEG-019]
+    aliases: ["allotissement", "lots", "consistance des lots", "decomposition en lots"]
+    key_terms: ["lot n", "lot 01", "lot unique"]
+  - id: A.lot_reserve
+    title: "Lot réservé (micro-entreprises / start-ups)"
+    required: "if: reserved_lot_startup_tpe"
+    rules: [LEG-026]
+    aliases: ["lot reserve", "micro-entreprises", "start-up"]
+    key_terms: ["micro-entreprise", "label start-up", "reserve"]
+  - id: A.eligibilite
+    title: "Conditions d'éligibilité et capacités minimales"
+    required: "if: procedure in ['ao_ouvert_capacites_minimales','ao_restreint']"
+    rules: [REQ-008, STD-002]
+    aliases: ["conditions d'eligibilite", "capacites minimales", "conditions de participation", "eligibilite des candidats", "qualification"]
+    key_terms: ["chiffre d'affaires", "references similaires", "capacites techniques", "capacites financieres"]
+  - id: A.groupements
+    title: "Groupements"
+    required: optional
+    aliases: ["groupements", "groupement momentane d'entreprises"]
+    key_terms: ["mandataire", "solidaire", "conjoint"]
+  - id: A.retrait
+    title: "Retrait du cahier des charges, demandes d'éclaircissement"
+    required: always
+    aliases: ["retrait du cahier des charges", "demande d'eclaircissements", "eclaircissements", "retrait"]
+    key_terms: ["retirer", "eclaircissement", "frais de reproduction"]
+  - id: A.preparation
+    title: "Durée de préparation des offres"
+    required: always
+    aliases: ["duree de preparation des offres", "delai de preparation des offres", "depot des offres", "date de depot"]
+    key_terms: ["dernier jour", "premiere parution", "bomop"]
+  - id: A.contenu_offres
+    title: "Contenu des offres (dossier de candidature, offre technique, offre financière)"
+    required: always
+    aliases: ["contenu des offres", "presentation des offres", "composition du dossier", "dossier de candidature", "offre technique", "offre financiere"]
+    key_terms: ["dossier de candidature", "offre technique", "offre financiere", "pli"]
+  - id: A.validite
+    title: "Durée de validité des offres"
+    required: "if: formal_procedure"
+    rules: [LEG-020]
+    aliases: ["duree de validite des offres", "validite des offres"]
+    key_terms: ["valables", "validite", "trois mois"]
+  - id: A.caution_soumission
+    title: "Caution de soumission"
+    required: optional
+    aliases: ["caution de soumission"]
+    key_terms: ["caution de soumission"]
+  - id: A.ouverture
+    title: "Ouverture des plis"
+    required: always
+    aliases: ["ouverture des plis", "seance d'ouverture", "ouverture des offres"]
+    key_terms: ["seance publique", "commission d'ouverture", "heure"]
+  - id: A.evaluation
+    title: "Critères d'évaluation et pondération"
+    required: always
+    clause: EVAL-GRID
+    rules: [LEG-002, LEG-003, LEG-004, REQ-002, STD-003]
+    aliases: ["criteres d'evaluation", "evaluation des offres", "criteres de choix", "grille d'evaluation", "notation des offres", "systeme d'evaluation", "bareme de notation", "criteres de selection"]
+    key_terms: ["points", "note technique", "note financiere", "ponderation", "eliminatoire"]
+    reference_topics: [prioritisation]
+  - id: A.preference
+    title: "Marge de préférence nationale"
+    required: "if: foreign_bidders_allowed"
+    clause: PREFERENCE
+    rules: [LEG-018]
+    aliases: ["marge de preference", "preference nationale"]
+    key_terms: ["25 %", "origine algerienne", "preference"]
+  - id: A.negociation
+    title: "Interdiction de négociation / clarifications"
+    required: "if: procedure != 'gre_a_gre_simple'"
+    rules: [LEG-023]
+    aliases: ["negociation", "clarifications", "demande de precisions"]
+    key_terms: ["negociation", "clarification"]
+  - id: A.recours
+    title: "Attribution provisoire et recours"
+    required: "if: formal_procedure"
+    rules: [LEG-021]
+    aliases: ["recours", "attribution provisoire", "attribution provisoire du marche", "voies de recours"]
+    key_terms: ["recours", "dix jours", "commission des marches", "attribution provisoire"]
+  - id: A.probite
+    title: "Déclaration de probité, conflits d'intérêts"
+    required: always
+    aliases: ["declaration de probite", "probite", "conflit d'interets", "lutte contre la corruption"]
+    key_terms: ["probite", "corruption", "conflit d'interets"]
+
+- part: B
+  title: "Cahier des prescriptions spéciales (projet de marché)"
+  sections:
+  - id: B.visas
+    title: "Préambule / visas"
+    required: always
+    clause: VISAS
+    rules: [LEG-024, LEG-025]
+    aliases: ["preambule", "visas", "reglementation applicable", "textes de reference", "cadre juridique", "references reglementaires"]
+    key_terms: ["vu la loi", "vu le decret", "decret presidentiel", "loi n"]
+  - id: B.parties
+    title: "Identification des parties"
+    required: always
+    aliases: ["identification des parties", "entre les soussignes", "parties contractantes", "designation des parties"]
+    key_terms: ["represente par", "d'une part", "d'autre part", "registre de commerce"]
+  - id: B.objet
+    title: "Objet du marché"
+    required: always
+    aliases: ["objet du marche", "objet du contrat", "objet du present marche"]
+    key_terms: ["a pour objet", "le present marche"]
+    reference_topics: [scope]
+  - id: B.pieces
+    title: "Pièces constitutives et ordre de priorité"
+    required: always
+    rules: [REQ-006]
+    aliases: ["pieces constitutives", "pieces contractuelles", "documents contractuels", "ordre de priorite"]
+    key_terms: ["ordre de priorite", "pieces constitutives", "en cas de contradiction"]
+  - id: B.prix
+    title: "Montant du marché et nature du prix"
+    required: always
+    clause: PRIX-FERME
+    rules: [LEG-005, LEG-006]
+    aliases: ["montant du marche", "nature des prix", "prix du marche", "nature du prix", "prix", "revision des prix", "actualisation des prix"]
+    key_terms: ["prix fermes", "non revisables", "revisable", "actualisable", "montant"]
+  - id: B.delai
+    title: "Délai d'exécution et planning"
+    required: always
+    clause: DELAI
+    rules: [LEG-009]
+    aliases: ["delai d'execution", "delai de livraison", "delais", "duree du marche", "delai de realisation", "planning"]
+    key_terms: ["ordre de service", "a compter de", "jours", "ODS"]
+  - id: B.pilotage
+    title: "Pilotage du projet"
+    required: "if: 'custom_dev' in it_categories or 'integration' in it_categories"
+    clause: PILOTAGE
+    rules: [IT-015]
+    aliases: ["pilotage du projet", "conduite de projet", "gouvernance du projet", "organisation du projet"]
+    key_terms: ["comite de pilotage", "chef de projet", "jalons", "reunion"]
+  - id: B.paiement
+    title: "Modalités de paiement (avance, acomptes, solde)"
+    required: always
+    clause: PAIEMENT
+    rules: [LEG-010, LEG-011]
+    aliases: ["modalites de paiement", "mode de paiement", "reglement", "conditions de paiement", "avances", "paiement"]
+    key_terms: ["mandatement", "facture", "avance forfaitaire", "acompte", "solde"]
+  - id: B.garanties_fin
+    title: "Garanties financières (caution de bonne exécution, garantie)"
+    required: "if: formal_procedure"
+    clause: GARANTIES
+    rules: [LEG-016]
+    aliases: ["caution de bonne execution", "garanties financieres", "cautionnement", "retenue de garantie"]
+    key_terms: ["caution de bonne execution", "caution de garantie", "restituee"]
+  - id: B.penalites
+    title: "Pénalités de retard"
+    required: always
+    clause: PENALITES
+    rules: [LEG-007, LEG-008]
+    aliases: ["penalites de retard", "penalites", "retard dans l'execution", "penalites financieres"]
+    key_terms: ["taux", "par jour de retard", "plafonnees", "P =", "retard"]
+  - id: B.sla
+    title: "Niveaux de service (SLA)"
+    required: "if: has_service_run"
+    clause: SLA
+    rules: [IT-006, STD-011]
+    aliases: ["niveaux de service", "sla", "qualite de service", "engagements de service", "support et assistance"]
+    key_terms: ["disponibilite", "delai d'intervention", "delai de resolution", "GTI", "GTR"]
+    reference_topics: [non_functional]
+  - id: B.recette
+    title: "Recette"
+    required: "if: has_software or 'network' in it_categories or 'cctv_security' in it_categories"
+    clause: RECETTE
+    rules: [IT-007]
+    aliases: ["recette", "tests d'acceptation", "verification d'aptitude", "essais", "tests et validation", "mise en service et tests"]
+    key_terms: ["plan de tests", "VA", "VSR", "anomalie", "test"]
+    reference_topics: [acceptance_criteria]
+  - id: B.reception
+    title: "Réception provisoire et définitive"
+    required: always
+    clause: RECEPTION
+    rules: [LEG-012, IT-008]
+    aliases: ["reception", "reception provisoire", "reception definitive", "reception provisoire et definitive", "livraison et reception"]
+    key_terms: ["proces-verbal", "reception provisoire", "reception definitive", "reserves"]
+  - id: B.garantie
+    title: "Garantie (matériel / logiciel)"
+    required: "if: 'hardware' in it_categories or has_software"
+    clause: GARANTIE-MATERIEL
+    rules: [IT-009]
+    aliases: ["garantie", "delai de garantie", "garantie du materiel", "garantie technique", "periode de garantie"]
+    key_terms: ["mois", "pieces et main d'oeuvre", "garantie", "remplacement"]
+  - id: B.maintenance
+    title: "Maintenance"
+    required: "if: has_service_run or critical_service"
+    clause: MAINTENANCE
+    rules: [IT-010, IT-018]
+    aliases: ["maintenance", "service apres-vente", "sav", "assistance technique"]
+    key_terms: ["maintenance preventive", "maintenance corrective", "pieces de rechange"]
+  - id: B.pi
+    title: "Propriété intellectuelle"
+    required: "if: 'custom_dev' in it_categories or 'integration' in it_categories"
+    clause: PI-DEV
+    rules: [IT-001, IT-002]
+    aliases: ["propriete intellectuelle", "droits de propriete", "propriete des developpements", "droits d'auteur"]
+    key_terms: ["code source", "cession", "droits d'exploitation"]
+  - id: B.confidentialite
+    title: "Confidentialité et secret"
+    required: always
+    clause: CONFIDENTIALITE
+    rules: [LEG-015]
+    aliases: ["confidentialite", "secret professionnel", "obligation de discretion", "secret et confidentialite"]
+    key_terms: ["confidentialite", "secret", "divulguer"]
+  - id: B.donnees
+    title: "Protection des données personnelles"
+    required: "if: personal_data != 'none' and provider_processes_data"
+    clause: DONNEES-PERSO
+    rules: [DAT-001, DAT-003]
+    aliases: ["protection des donnees personnelles", "donnees a caractere personnel", "donnees personnelles"]
+    key_terms: ["18-07", "anpdp", "sous-traitant", "donnees personnelles"]
+  - id: B.hebergement
+    title: "Hébergement et localisation des données"
+    required: "if: hosting in ['provider_in_algeria','provider_abroad','national_data_center']"
+    clause: HEBERGEMENT-DZ
+    rules: [DAT-002, DAT-004]
+    aliases: ["hebergement", "localisation des donnees", "hebergement des donnees"]
+    key_terms: ["territoire national", "data center", "serveurs", "hebergees"]
+  - id: B.securite
+    title: "Sécurité des systèmes d'information"
+    required: "if: connected_to_network"
+    clause: SECURITE
+    rules: [SEC-001, SEC-002, SEC-003, SEC-004, STD-010]
+    aliases: ["securite", "securite des systemes d'information", "securite informatique", "cybersecurite", "exigences de securite"]
+    key_terms: ["authentification", "chiffrement", "journalisation", "vulnerabilite", "incident"]
+    reference_topics: [non_functional]
+  - id: B.reversibilite
+    title: "Réversibilité et fin de marché"
+    required: "if: provider_processes_data or has_service_run"
+    clause: REVERSIBILITE
+    rules: [IT-005, DAT-005]
+    aliases: ["reversibilite", "fin de marche", "restitution des donnees", "transfert de service"]
+    key_terms: ["reversibilite", "restitution", "destruction", "format ouvert"]
+  - id: B.sous_traitance
+    title: "Sous-traitance"
+    required: always
+    clause: SOUS-TRAITANCE
+    rules: [LEG-017]
+    aliases: ["sous-traitance", "sous traitance"]
+    key_terms: ["sous-traitant", "40 %", "agrement"]
+  - id: B.couts
+    title: "Contrôle des coûts"
+    required: "if: subject_to_23_12 and above_threshold"
+    rules: [LEG-027]
+    aliases: ["controle des couts", "elements de couts"]
+    key_terms: ["controle des couts"]
+  - id: B.force_majeure
+    title: "Force majeure"
+    required: always
+    aliases: ["force majeure", "cas de force majeure"]
+    key_terms: ["force majeure", "imprevisible", "irresistible"]
+  - id: B.resiliation
+    title: "Résiliation"
+    required: always
+    clause: RESILIATION
+    rules: [LEG-013]
+    aliases: ["resiliation", "resiliation du marche"]
+    key_terms: ["resilier", "mise en demeure", "aux torts"]
+  - id: B.litiges
+    title: "Règlement des litiges / loi applicable"
+    required: always
+    clause: LITIGES
+    rules: [LEG-014]
+    aliases: ["reglement des litiges", "litiges", "differends", "loi applicable", "contestations"]
+    key_terms: ["amiable", "juridiction", "tribunal", "litige"]
+  - id: B.assurances
+    title: "Assurances, timbre, enregistrement"
+    required: optional
+    aliases: ["assurances", "timbre et enregistrement", "frais d'enregistrement"]
+    key_terms: ["assurance", "timbre", "enregistrement"]
+  - id: B.entree_vigueur
+    title: "Entrée en vigueur"
+    required: always
+    aliases: ["entree en vigueur", "mise en vigueur"]
+    key_terms: ["entre en vigueur", "approbation", "notification"]
+
+- part: C
+  title: "Cahier des prescriptions techniques (CPT)"
+  sections:
+  - id: C.contexte
+    title: "Contexte et existant (organisme, SI actuel, volumes, utilisateurs)"
+    required: always
+    aliases: ["contexte", "existant", "presentation de l'organisme", "situation actuelle", "contexte du projet", "presentation generale"]
+    key_terms: ["actuellement", "existant", "utilisateurs", "volumetrie"]
+    reference_topics: [scope]
+  - id: C.parties_prenantes
+    title: "Parties prenantes et utilisateurs"
+    required: "if: has_software"
+    rules: [REQ-012]
+    aliases: ["parties prenantes", "acteurs", "utilisateurs", "profils d'utilisateurs", "intervenants"]
+    key_terms: ["utilisateurs", "administrateur", "profil", "acteurs"]
+    reference_topics: [stakeholders]
+  - id: C.besoin
+    title: "Description du besoin (fonctionnel, exigences numérotées)"
+    required: always
+    rules: [REQ-001, REQ-005, REQ-009, REQ-010, REQ-011, IT-016]
+    aliases: ["description du besoin", "expression du besoin", "besoins fonctionnels", "exigences fonctionnelles", "specifications fonctionnelles", "specifications techniques", "consistance des prestations", "description des prestations", "fonctionnalites attendues"]
+    key_terms: ["doit permettre", "le systeme doit", "fonctionnalite", "exigence"]
+    reference_topics: [functional, user_stories, prioritisation]
+  - id: C.caracteristiques
+    title: "Caractéristiques techniques minimales (performances, normes, « ou équivalent »)"
+    required: "if: 'hardware' in it_categories or 'network' in it_categories"
+    clause: SPEC-EQUIV
+    rules: [LEG-001, STD-001, STD-012, STD-014]
+    aliases: ["caracteristiques techniques", "specifications techniques", "fiches techniques", "caracteristiques minimales", "configuration minimale", "prescriptions techniques"]
+    key_terms: ["processeur", "memoire", "go", "ghz", "ou equivalent", "disque"]
+    reference_topics: [non_functional]
+  - id: C.nfr
+    title: "Exigences non fonctionnelles (performance, disponibilité, sécurité, langues)"
+    required: "if: has_software"
+    rules: [STD-013, IT-019, REQ-012]
+    aliases: ["exigences non fonctionnelles", "performances", "qualite", "contraintes techniques", "exigences techniques"]
+    key_terms: ["temps de reponse", "disponibilite", "utilisateurs simultanes", "performance"]
+    reference_topics: [non_functional, architecture]
+  - id: C.contraintes
+    title: "Hypothèses et contraintes"
+    required: "if: has_software"
+    rules: [REQ-012]
+    aliases: ["hypotheses et contraintes", "contraintes", "hypotheses", "contraintes du projet"]
+    key_terms: ["contrainte", "hypothese", "budget", "existant"]
+    reference_topics: [assumptions_constraints]
+  - id: C.licences
+    title: "Licences"
+    required: "if: 'software_licence' in it_categories or 'saas' in it_categories"
+    clause: LICENCES
+    rules: [IT-003, IT-004]
+    aliases: ["licences", "licences logicielles", "abonnements"]
+    key_terms: ["licence", "abonnement", "utilisateurs", "perpetuelle"]
+  - id: C.interop
+    title: "Interopérabilité et formats"
+    required: "if: len(integrations or []) > 0 or has_software"
+    clause: INTEROP
+    rules: [IT-013]
+    aliases: ["interoperabilite", "interfaces", "integration", "formats d'echange"]
+    key_terms: ["api", "interface", "format", "compatible"]
+    reference_topics: [architecture]
+  - id: C.reprise
+    title: "Reprise des données"
+    required: "if: migration_existing_data"
+    clause: MIGRATION
+    rules: [IT-014]
+    aliases: ["reprise des donnees", "migration des donnees", "reprise de l'existant"]
+    key_terms: ["reprise", "migration"]
+  - id: C.installation
+    title: "Installation, mise en service, déploiement"
+    required: "if: 'hardware' in it_categories or has_software"
+    aliases: ["installation", "mise en service", "deploiement", "installation et mise en service"]
+    key_terms: ["installation", "configuration", "mise en service"]
+  - id: C.acceptation
+    title: "Critères d'acceptation"
+    required: "if: has_software"
+    rules: [REQ-010, REQ-012]
+    aliases: ["criteres d'acceptation", "criteres de validation", "conditions d'acceptation"]
+    key_terms: ["critere d'acceptation", "valide si", "accepte"]
+    reference_topics: [acceptance_criteria]
+  - id: C.formation
+    title: "Formation"
+    required: "if: training_needed"
+    clause: FORMATION
+    rules: [IT-011]
+    aliases: ["formation", "formation des utilisateurs", "transfert de competences"]
+    key_terms: ["formation", "stagiaires", "jours de formation"]
+  - id: C.livrables
+    title: "Livrables documentaires"
+    required: "if: has_software"
+    clause: LIVRABLES
+    rules: [IT-012]
+    aliases: ["livrables", "documentation", "livrables documentaires"]
+    key_terms: ["manuel", "documentation", "guide"]
+
+- part: D
+  title: "Annexes financières et formulaires"
+  sections:
+  - id: D.bpu
+    title: "Bordereau des prix unitaires (BPU)"
+    required: always
+    rules: [REQ-003]
+    aliases: ["bordereau des prix unitaires", "bpu", "bordereau des prix"]
+    key_terms: ["prix unitaire", "designation", "unite"]
+  - id: D.dqe
+    title: "Détail quantitatif et estimatif (DQE)"
+    required: always
+    rules: [REQ-003]
+    aliases: ["detail quantitatif et estimatif", "dqe", "devis quantitatif"]
+    key_terms: ["quantite", "montant total", "tva", "ttc"]
+  - id: D.formulaires
+    title: "Lettre de soumission, déclaration de candidature, déclaration à souscrire, déclaration de probité"
+    required: always
+    note: "Models: arrêté du 19 décembre 2015."
+    aliases: ["lettre de soumission", "declaration de candidature", "declaration a souscrire", "modele de lettre de soumission"]
+    key_terms: ["je soussigne", "soumissionne", "m'engage"]
+  - id: D.memoire
+    title: "Mémoire technique justificatif / fiches techniques"
+    required: always
+    aliases: ["memoire technique", "memoire technique justificatif", "fiche technique"]
+    key_terms: ["moyens humains", "moyens materiels", "methodologie"]
