@@ -1,0 +1,160 @@
+# =====================================================================
+# Ouvrage – IT rule pack (Algeria, public procurement) – CONTEXT SCHEMA
+# Version 0.1 – 2026-12-18
+#
+# The "dossier profile": the facts the engine needs BEFORE it can decide
+# which rules apply. Every rule's `when:` expression only uses these keys.
+#
+# How facts are filled:
+#   - Guide mode: from the follow-up questions (04_questions.yaml)
+#   - Audit mode: extracted by the LLM from the uploaded CDC, then shown
+#     to the user for confirmation ("We understood: services, 8M DA,
+#     SaaS with personal data. Correct?")
+#   - Unknown facts stay null. A rule whose `when:` cannot be evaluated
+#     because of a null fact is NOT applied silently: it is reported as
+#     "to confirm" (see 00_README.md, section 4).
+# =====================================================================
+
+facts:
+
+  buyer_type:
+    type: enum
+    values: [administration_centrale, services_deconcentres, collectivite_locale,
+             epa, epst_universite, epic_fonds_publics, entreprise_publique_economique,
+             banque_algerie, organisme_prive]
+    question: Q01
+    note: >
+      Law 23-12 applies to the State, local authorities, EPA and, under
+      conditions, other public bodies spending public funds (scope article of
+      the law, to verify per case). For EPE / Banque d'Algérie / private
+      buyers the legal rules become best practice and are downgraded
+      (see derived fact `subject_to_23_12`).
+
+  funding:
+    type: enum
+    values: [budget_national, bailleur_international, mixte]
+    question: Q02
+    note: Law 23-12 art. 11 lets donor-funded projects follow the donor's rules (verified via TESIM factsheet).
+
+  nature:
+    type: enum
+    values: [fournitures, services, etudes, mixte]
+    question: Q03
+
+  it_categories:
+    type: list
+    values: [hardware, network, software_licence, saas, custom_dev, integration,
+             hosting, infogerance, maintenance, consulting, training, cctv_security,
+             telecom]
+    question: Q04
+
+  amount_ttc_dzd:
+    type: number
+    question: Q05
+    note: Estimated amount, all taxes included (decree 15-247 art. 22 – thresholds are TTC).
+
+  procedure:
+    type: enum
+    values: [consultation, ao_ouvert, ao_ouvert_capacites_minimales, ao_restreint,
+             concours, gre_a_gre_simple, gre_a_gre_apres_consultation]
+    question: Q06
+
+  duration_months:
+    type: number
+    question: Q07
+
+  lots_count:
+    type: number
+    question: Q08
+
+  reserved_lot_startup_tpe:
+    type: bool
+    question: Q08b
+    note: Law 23-12 art. 58 (reserve up to 20% for TPE/PME and labelled start-ups).
+
+  foreign_bidders_allowed:
+    type: bool
+    question: Q09
+    note: Triggers national preference margin (law 23-12 art. 62 / decree 15-247 art. 83, 25%) and the 30% local subcontracting rule (law 23-12 art. 82).
+
+  price_type:
+    type: enum
+    values: [ferme, revisable, actualisable, ferme_et_actualisable]
+    question: Q10
+
+  personal_data:
+    type: enum
+    values: [none, ordinary, sensitive]
+    question: Q11
+    note: sensitive = health, biometrics, religion, criminal records, ethnic origin, etc. (Law 18-07).
+
+  provider_processes_data:
+    type: bool
+    question: Q12
+    note: True when the contractor will access, host or process the buyer's data (SaaS, hosting, maintenance with remote access, migration, development on real data).
+
+  hosting:
+    type: enum
+    values: [none, on_premise_buyer, national_data_center, provider_in_algeria, provider_abroad]
+    question: Q13
+
+  data_classification:
+    type: enum
+    values: [public, interne, confidentiel, sensible_securite_nationale]
+    question: Q14
+
+  connected_to_network:
+    type: bool
+    question: Q15
+    note: The system is connected to the buyer's network or the internet (almost always true for IT).
+
+  critical_service:
+    type: bool
+    question: Q16
+    note: Service to citizens or core operations; outage has real consequences. Drives SLA and continuity rules.
+
+  migration_existing_data:
+    type: bool
+    question: Q17
+
+  integrations:
+    type: list
+    question: Q18
+    note: Names of existing systems to integrate with (e.g. "SIGB PMB", "Active Directory", "ERP").
+
+  users_count:
+    type: number
+    question: Q19
+
+  public_facing:
+    type: bool
+    question: Q20
+    note: Used by citizens or the public → language (Arabic) and accessibility suggestions.
+
+  training_needed:
+    type: bool
+    question: Q21
+
+# ---------------------------------------------------------------------
+# Derived facts (computed by code, never asked)
+# ---------------------------------------------------------------------
+derived:
+
+  subject_to_23_12: >
+    buyer_type in ['administration_centrale','services_deconcentres','collectivite_locale',
+                   'epa','epst_universite','epic_fonds_publics']
+    and funding != 'bailleur_international'
+
+  formal_procedure: procedure not in ['consultation']
+
+  # Thresholds from decree 15-247 art. 13 (12 M DA supplies/works, 6 M DA studies/services, TTC).
+  # STATUS: verified in decree 15-247; NOT verified that no later text changed them
+  # (Law 23-12 art. 18 refers to thresholds without figures). Keep configurable.
+  threshold_dzd: "12000000 if nature == 'fournitures' else 6000000"
+  above_threshold: amount_ttc_dzd is not None and amount_ttc_dzd > threshold_dzd
+
+  has_software: >
+    any(c in it_categories for c in ['software_licence','saas','custom_dev','integration'])
+  has_service_run: >
+    any(c in it_categories for c in ['saas','hosting','infogerance','maintenance'])
+  hardware_only: it_categories == ['hardware'] or set(it_categories) <= {'hardware','network'}

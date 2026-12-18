@@ -1,0 +1,16 @@
+# One-click deploy on Render (or use the Dockerfile on Railway, Fly.io, Cloud Run, Azure Container Apps…)
+services:
+- type: web
+  name: ouvrage
+  runtime: docker
+  plan: starter
+  healthCheckPath: /api/health
+  envVars:
+  - key: LLM_PROVIDER
+    value: auto
+  - key: ANTHROPIC_API_KEY
+    sync: false
+  - key: OPENAI_COMPAT_API_KEY
+    sync: false
+  - key: OPENAI_COMPAT_BASE_URL
+    value: https://api.deepseek.com

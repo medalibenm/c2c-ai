@@ -1,0 +1,308 @@
+# =====================================================================
+# Ouvrage – IT rule pack – CLAUSE LIBRARY (model clauses, FR)
+# Version 0.1 – 2026-12-18
+#
+# Used by: (1) Guide mode to generate the CPS, (2) Fix mode to propose a
+# rewrite when a rule fires (rules.fix → clause id).
+# {placeholders} come from context facts or from the user's answers.
+# `[OPTION A | OPTION B]` = the LLM picks according to `select_when`.
+#
+# PROVENANCE: all clauses are drafted in French because Algerian CDCs are
+# written in French (and Arabic). They are NOT copied from French law.
+# `provenance` says what each one rests on: algerian_law, algerian_practice
+# (seen in real Algerian CDCs), foreign_reference (French CCAG-TIC, only where
+# Algeria has no equivalent), generic_it_practice.
+#
+# DISCLAIMER for the product: these are drafting models, not legal advice.
+# Clauses marked `legal_review: true` must be checked by a lawyer before
+# being presented as compliant.
+# =====================================================================
+
+clauses:
+
+- id: VISAS
+  provenance: "algerian_law: Loi 23-12 art. 72 ; D.P. 15-247 ; Loi 18-07"
+  section: CPS.Préambule
+  legal_review: false
+  text: |
+    Le présent marché est passé en application :
+    - de la loi n° 23-12 du 18 Moharram 1445 correspondant au 5 août 2023 fixant les règles générales relatives aux marchés publics ;
+    - du décret présidentiel n° 15-247 du 2 Dhou El Hidja 1436 correspondant au 16 septembre 2015 portant réglementation des marchés publics et des délégations de service public, dans ses dispositions maintenues en vigueur ;
+    - {si données personnelles} de la loi n° 18-07 du 10 juin 2018 relative à la protection des personnes physiques dans le traitement des données à caractère personnel, modifiée et complétée ;
+    - des textes pris pour leur application.
+
+- id: SPEC-EQUIV
+  provenance: "algerian_law: Loi 23-12 art. 16 ; D.P. 15-247 art. 27 ; OCDE (ou équivalent)"
+  section: CPT
+  text: |
+    Les caractéristiques techniques figurant au présent cahier sont des exigences minimales de performance.
+    Toute référence à une norme, une marque, un modèle ou un procédé est indicative et s'entend « ou équivalent ».
+    Le soumissionnaire qui propose une solution équivalente en apporte la preuve (fiches techniques, certificats,
+    rapports d'essais d'un organisme indépendant). La commission apprécie l'équivalence au regard des seules
+    caractéristiques listées.
+  rewrite_pattern: |
+    AVANT : « Processeur Intel Xeon Gold 5218 »
+    APRÈS : « Processeur serveur x86-64, ≥ 16 cœurs physiques, fréquence de base ≥ 2,3 GHz,
+             score SPECrate2017_int_base ≥ {valeur} (ou équivalent), support virtualisation matérielle. »
+
+- id: EVAL-GRID
+  provenance: "algerian_law+practice: D.P. 15-247 art. 78-79 ; formulas seen in ENP, USTO, Béjaïa CDCs"
+  section: Instructions.Évaluation
+  text: |
+    Les offres sont évaluées selon les critères et pondérations suivants (total 100 points) :
+    1. Offre technique : {T} points, dont :
+       1.1 Conformité et niveau des caractéristiques techniques : {t1} points – barème : chaque exigence
+           notée « dépasse (2) / conforme (1) / non conforme (élimination) », ramené à {t1}.
+       1.2 Délai d'exécution : {t2} points – note = {t2} × délai le plus court / délai proposé.
+       1.3 Durée de garantie au-delà du minimum de {g_min} mois : {t3} points – 1 point par tranche de {pas} mois, plafonné à {t3}.
+       1.4 {si logiciel/service} Méthodologie, planning et équipe affectée au projet : {t4} points – barème annexé.
+       1.5 {si service exploité} Niveaux de service proposés (meilleurs que les minima) : {t5} points.
+    2. Offre financière : {F} points – note = {F} × prix le plus bas / prix de l'offre.
+    Seuil d'élimination technique : {seuil} / {T}. En cas d'égalité : meilleure note technique.
+    Les capacités du soumissionnaire (chiffre d'affaires, moyens, références) relèvent de l'éligibilité et ne sont pas notées.
+  notes: "Check sum = 100; each criterion must have an explicit formula or scale (rules LEG-002, LEG-004, REQ-002)."
+
+- id: PRIX-FERME
+  provenance: "algerian_law: Loi 23-12 art. 74-75 ; D.P. 15-247 art. 97-98"
+  section: CPS.Prix
+  text: |
+    Les prix du présent marché sont fermes et non révisables. {si délai entre dépôt et ODS > préparation + 3 mois : ils sont actualisables selon l'article {x}.}
+
+- id: PRIX-REVISION
+  provenance: "algerian_law: D.P. 15-247 art. 97, 101, 102"
+  section: CPS.Prix
+  legal_review: true
+  text: |
+    Les prix sont révisables {périodicité ≥ 3 mois} selon la formule : P = P0 × (a + b × I/I0 + c × S/S0),
+    avec a (partie fixe) ≥ 0,15 ; I = indice {matériel/services informatiques} ; S = indice salaires ; a + b + c = 1.
+    La révision ne s'applique pas pendant la durée de validité des offres.
+
+- id: DELAI
+  provenance: "algerian_law: D.P. 15-247 art. 95"
+  section: CPS.Délai
+  text: |
+    Le délai d'exécution est de {N} jours calendaires à compter de la date de notification de l'ordre de service de démarrage.
+    {si projet} Il se décompose en jalons : {J1 conception : n1 j ; J2 développement : n2 j ; J3 recette : n3 j ; J4 déploiement et formation : n4 j}.
+
+- id: PENALITES
+  provenance: "algerian_practice: formula P = M×R/(10×D) and 10 % cap copied from ENP 2020/2022, Adrar 2021 CDCs ; D.P. 15-247 art. 95, 147"
+  section: CPS.Pénalités
+  text: |
+    En cas de retard imputable au titulaire, une pénalité est appliquée sans mise en demeure préalable selon la formule :
+    P = (M × R) / (10 × D), où M = montant du marché (ou de la tranche/du lot concerné), R = nombre de jours de retard,
+    D = délai contractuel en jours. Le montant total des pénalités est plafonné à 10 % du montant du marché ;
+    au-delà, le service contractant peut résilier le marché aux torts du titulaire.
+    Aucune pénalité n'est due en cas de force majeure ou de retard non imputable au titulaire, dûment constaté.
+    {si SLA} Les manquements aux niveaux de service sont pénalisés selon le barème de l'article « Niveaux de service ».
+  source_note: "Formula observed in ENP 2022 CDC; cap 10% from practice (decree 15-247 art. 147 / CCAG)."
+
+- id: PAIEMENT
+  provenance: "algerian_law: D.P. 15-247 art. 95, 122 ; avance 15 % (secondary source)"
+  section: CPS.Paiement
+  text: |
+    {si avance} Une avance forfaitaire de {≤15} % du montant initial peut être accordée contre une caution de restitution d'avance d'égal montant.
+    Le paiement intervient {à la réception provisoire | par acomptes à chaque jalon validé : J1 x %, J2 y %, ...} sur présentation
+    des factures et du procès-verbal correspondant. Le mandatement intervient dans un délai de trente (30) jours à compter de la réception
+    de la facture. Tout retard ouvre droit à des intérêts moratoires.
+
+- id: GARANTIES
+  provenance: "algerian_law+practice: D.P. 15-247 (caution 5–10 %) ; 5 % used in ENP CDCs"
+  section: CPS.Garanties
+  text: |
+    Le titulaire constitue une caution de bonne exécution égale à {5–10} % du montant du marché, au plus tard à la première demande d'acompte.
+    Elle est transformée en caution de garantie à la réception provisoire et restituée dans le mois suivant la réception définitive.
+    {si délai ≤ 3 mois : dispense possible.}
+
+- id: RECEPTION
+  provenance: "algerian_law+practice: D.P. 15-247 art. 95, 148 ; wording seen in ENP, USTO CDCs"
+  section: CPS.Réception
+  text: |
+    Réception provisoire : prononcée après {livraison, installation, mise en service et recette concluante}, constatée par un procès-verbal
+    signé par la commission de réception désignée par le service contractant. Les réserves sont levées dans un délai de {n} jours.
+    Réception définitive : prononcée à l'expiration du délai de garantie, sous réserve de l'exécution de toutes les obligations du titulaire.
+
+- id: RECETTE
+  provenance: "foreign_reference: VA/VSR method from French CCAG-TIC 2021 (no Algerian equivalent found)"
+  section: CPS.Recette
+  text: |
+    La recette comprend :
+    1. Vérification d'aptitude (VA) : exécution du plan de tests fourni par le titulaire et validé par le service contractant {n} jours avant,
+       couvrant les exigences numérotées du CPT. Critère : 100 % des anomalies bloquantes et ≥ {95} % des anomalies majeures corrigées.
+    2. Vérification de service régulier (VSR) : fonctionnement en conditions réelles pendant {30} jours sans anomalie bloquante.
+    La réception provisoire est prononcée à l'issue d'une VSR concluante. En cas d'échec, le titulaire corrige et une nouvelle VA/VSR
+    est organisée ; après deux échecs, le service contractant peut résilier le marché.
+  source_note: "VA/VSR method from French CCAG-TIC (reference, not binding in Algeria)."
+
+- id: RESILIATION
+  provenance: "algerian_law: D.P. 15-247 art. 95 (conditions de résiliation)"
+  section: CPS.Résiliation
+  legal_review: true
+  text: |
+    Le service contractant peut résilier le marché : (a) aux torts du titulaire, après mise en demeure restée sans effet dans le délai fixé,
+    notamment en cas de plafond de pénalités atteint ou de manquement grave aux obligations de confidentialité ou de sécurité ;
+    (b) pour motif d'intérêt général, dans les conditions prévues par la réglementation ; (c) d'un commun accord.
+
+- id: LITIGES
+  provenance: "algerian_law: D.P. 15-247 art. 95 ; Loi 23-12 art. 87"
+  section: CPS.Litiges
+  legal_review: true
+  text: |
+    Le présent marché est soumis au droit algérien. Les litiges sont réglés à l'amiable ; à défaut, le titulaire peut saisir le comité de
+    règlement amiable des litiges compétent ; à défaut, la juridiction administrative territorialement compétente.
+
+- id: CONFIDENTIALITE
+  provenance: "algerian_law: D.P. 15-247 art. 95 (clauses de secret et de confidentialité)"
+  section: CPS.Confidentialité
+  text: |
+    Le titulaire et son personnel sont tenus au secret professionnel et à la confidentialité de toutes les informations, documents et données
+    dont ils ont connaissance à l'occasion du marché, pendant son exécution et sans limitation de durée après son terme. Ils s'interdisent
+    de les utiliser à d'autres fins. Le titulaire fait signer un engagement de confidentialité à chaque intervenant.
+
+- id: SOUS-TRAITANCE
+  provenance: "algerian_law: Loi 23-12 art. 82"
+  section: CPS.Sous-traitance
+  text: |
+    [La sous-traitance est interdite. | La sous-traitance est autorisée dans la limite de 40 % du montant du marché. Le titulaire déclare dans
+    son offre la part sous-traitée et l'identité des sous-traitants, soumis à l'agrément préalable du service contractant. Le titulaire reste seul
+    responsable. Les obligations de confidentialité, de sécurité et de protection des données s'imposent aux sous-traitants.]
+    {si soumissionnaire étranger seul} Il sous-traite au minimum 30 % du montant initial à des entreprises de droit algérien, sauf impossibilité justifiée.
+
+- id: PREFERENCE
+  provenance: "algerian_law: Loi 23-12 art. 62 ; D.P. 15-247 art. 83"
+  section: Instructions.Évaluation
+  text: |
+    Une marge de préférence de vingt-cinq pour cent (25 %) est appliquée aux produits d'origine algérienne et/ou aux entreprises de droit algérien
+    dont le capital est détenu majoritairement par des nationaux résidents. Elle est appliquée en majorant de 25 % le prix des offres non
+    bénéficiaires lors de la comparaison financière. Justificatifs : certificat d'origine, statuts.
+
+- id: DONNEES-PERSO
+  provenance: "algerian_law: Loi 18-07 modifiée par Loi 25-11 (via CMS guide)"
+  section: CPS.Données
+  legal_review: true
+  text: |
+    Dans le cadre du marché, le titulaire traite des données à caractère personnel pour le compte du service contractant, responsable du traitement,
+    au sens de la loi n° 18-07 modifiée. Le titulaire :
+    - agit uniquement sur instruction écrite du service contractant et pour les seules finalités du marché ;
+    - met en œuvre les mesures techniques et organisationnelles décrites à l'article « Sécurité » ;
+    - garantit la confidentialité, y compris par ses personnels et sous-traitants autorisés ;
+    - ne transfère aucune donnée hors du territoire national sans autorisation écrite du service contractant et autorisation de l'ANPDP ;
+    - notifie au service contractant toute violation de données dans un délai de {24} heures après en avoir eu connaissance, afin de permettre
+      la notification à l'ANPDP dans le délai légal ;
+    - restitue puis détruit les données à la fin du marché (article « Réversibilité ») ;
+    - met à disposition les informations nécessaires aux audits.
+
+- id: HEBERGEMENT-DZ
+  provenance: "algerian_law+practice: décision ARPT 48/17 ; CERIST 2026 CDC"
+  section: CPS.Hébergement
+  text: |
+    Les données et leurs sauvegardes sont hébergées exclusivement sur le territoire national, {dans un centre de données du titulaire | au Centre
+    national des services numériques / centre désigné par le service contractant}. Le titulaire communique l'adresse des sites d'hébergement et de
+    secours. Aucun accès d'administration depuis l'étranger n'est permis sans accord écrit.
+
+- id: SECURITE
+  provenance: "algerian_law+generic: D.P. 26-07 (security requirements in contracts) ; measures = generic best practice"
+  section: CPS.Sécurité
+  text: |
+    Le titulaire respecte la politique de sécurité des systèmes d'information du service contractant et, au minimum :
+    - authentification nominative, mots de passe robustes, authentification forte pour les comptes d'administration ;
+    - gestion des droits selon le moindre privilège ; journalisation des accès et actions sensibles conservée {12} mois ;
+    - chiffrement des flux (TLS 1.2 ou supérieur) et des sauvegardes ;
+    - correctifs de sécurité critiques appliqués sous {15} jours ;
+    - {si développement/SaaS exposé} test d'intrusion par un tiers avant mise en production, vulnérabilités critiques et hautes corrigées avant la VSR ;
+    - signalement de tout incident de sécurité à la structure de cybersécurité du service contractant sous {4} heures.
+    Le titulaire remet un plan d'assurance sécurité (PAS). Une certification ISO/IEC 27001 du périmètre concerné, ou tout rapport d'audit
+    équivalent, est acceptée comme preuve des mesures ci-dessus.
+
+- id: PI-DEV
+  provenance: "foreign_reference: French CCAG-TIC (IP options) adapted ; Algerian copyright = Ordonnance 03-05"
+  section: CPS.Propriété intellectuelle
+  legal_review: true
+  text: |
+    Les développements spécifiques réalisés dans le cadre du marché (code source, code objet, documentation, paramétrages, données de test) sont
+    la propriété du service contractant, à qui le titulaire cède, à titre exclusif et pour toute la durée légale de protection, les droits de
+    reproduction, de modification, d'adaptation et de diffusion, pour tout usage, y compris par un tiers prestataire. Le prix de cette cession
+    est inclus dans le prix du marché.
+    Les composants préexistants du titulaire et les logiciels tiers font l'objet d'une licence non exclusive, perpétuelle et gratuite au profit du
+    service contractant, permettant l'exploitation et la maintenance de la solution. Les composants libres sont listés avec leur licence.
+    Le titulaire livre à chaque jalon le code source complet, les scripts de compilation et de déploiement, et la documentation technique, dans un
+    dépôt désigné par le service contractant.
+
+- id: LICENCES
+  provenance: "generic_it_practice"
+  section: CPT.Licences
+  text: |
+    Pour chaque logiciel : éditeur/produit (ou équivalent), type de licence [perpétuelle | abonnement de {n} mois], métrique [utilisateurs nommés |
+    cœurs | équipements], quantité {q}, mises à jour et support éditeur inclus pendant {n} mois, conditions de renouvellement et prix unitaire
+    de renouvellement indiqué dans le BPU.
+
+- id: SLA
+  provenance: "generic_it_practice (ITIL / ISO 20000)"
+  section: CPS.Niveaux de service
+  text: |
+    | Niveau | Définition | Délai de prise en charge | Délai de rétablissement | Pénalité par heure de dépassement |
+    |---|---|---|---|---|
+    | P1 bloquant | service indisponible pour tous | {1} h | {4} h | {x} DA |
+    | P2 majeur | fonction importante dégradée | {4} h | {1} j ouvré | {y} DA |
+    | P3 mineur | gêne sans impact métier | {1} j ouvré | {5} j ouvrés | – |
+    Disponibilité mensuelle ≥ {99,5} % hors maintenance planifiée notifiée {48} h à l'avance.
+    Mesure : outil de supervision {du titulaire, accès lecture pour le service contractant}. Rapport mensuel.
+    Plage de support : {jours et heures}. Les pénalités SLA sont plafonnées avec les pénalités de retard à 10 % du montant du marché.
+
+- id: REVERSIBILITE
+  provenance: "foreign_reference: French CCAG-TIC / DINUM practice"
+  section: CPS.Réversibilité
+  text: |
+    Le titulaire remet, au plus tard {3} mois après le démarrage, un plan de réversibilité. En fin de marché, ou en cas de résiliation, il restitue
+    l'intégralité des données, paramétrages et documents dans un format ouvert et documenté ({CSV/JSON/SQL dump}), assiste le nouveau prestataire
+    pendant {n} jours, puis détruit les données et fournit une attestation de destruction. Ces prestations sont incluses dans le prix.
+
+- id: GARANTIE-MATERIEL
+  provenance: "algerian_practice+generic: warranty scoring seen in ENP, USTO, Relizane ; D.E. 13-327"
+  section: CPS.Garantie
+  text: |
+    Le matériel est garanti {≥ 12/24} mois (pièces, main-d'œuvre et déplacement) à compter de la réception provisoire. Délai d'intervention :
+    {48} h ouvrées ; délai de réparation ou de remplacement : {5} jours ouvrés, avec matériel de prêt au-delà. Un équipement tombé en panne
+    trois fois pendant la garantie est remplacé par un neuf.
+
+- id: MAINTENANCE
+  provenance: "generic_it_practice"
+  section: CPS.Maintenance
+  text: |
+    Le soumissionnaire indique dans le BPU le prix annuel de la maintenance après garantie pour {n} ans (non contractuel / tranche optionnelle)
+    et garantit la disponibilité des pièces et des mises à jour de sécurité pendant {5} ans. Les équipements proposés ne doivent pas avoir fait
+    l'objet d'une annonce de fin de commercialisation à la date de dépôt.
+
+- id: FORMATION
+  provenance: "generic_it_practice"
+  section: CPT.Formation
+  text: |
+    Formation des {n} utilisateurs ({j} jours) et des {m} administrateurs ({k} jours), sur site {lieu}, en {langue}, avec supports remis en version
+    éditable. Évaluation à chaud ; attestation par participant. Réalisée avant la VSR.
+
+- id: LIVRABLES
+  provenance: "generic_it_practice"
+  section: CPT.Livrables
+  text: |
+    Livrables : dossier de conception / architecture ; plan de tests ; manuel utilisateur ; guide d'administration et d'exploitation ;
+    procédures de sauvegarde et restauration ; {si dev} code source et scripts ; rapports de recette ; PV de formation.
+
+- id: INTEROP
+  provenance: "generic_it_practice"
+  section: CPT.Interopérabilité
+  text: |
+    La solution s'interface avec {systèmes existants} via {API REST documentée (OpenAPI) | connecteur standard | échange de fichiers {format}}.
+    Toutes les données sont exportables à tout moment dans un format ouvert, sans coût supplémentaire.
+
+- id: MIGRATION
+  provenance: "generic_it_practice"
+  section: CPT.Migration
+  text: |
+    Reprise des données de {système source} ({volume}, {formats}). Le service contractant fournit les extractions ; le titulaire réalise le
+    nettoyage, la transformation et le chargement, un essai à blanc et un rapport de contrôle (comptages, échantillons). Validation par PV.
+
+- id: PILOTAGE
+  provenance: "generic_it_practice"
+  section: CPS.Pilotage
+  text: |
+    Le titulaire désigne un chef de projet. Un comité de pilotage se réunit {mensuellement} ; un comité de suivi {chaque semaine/quinzaine}.
+    Planning détaillé remis sous {15} jours après l'ODS. Chaque jalon est validé par PV.

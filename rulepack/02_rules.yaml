@@ -1,0 +1,1037 @@
+# =====================================================================
+# Ouvrage – IT rule pack (Algeria, public procurement) – RULES
+# Version 0.2 – 2026-12-18 (v0.2: REQ-009..012, legal_refs → 09_legal_texts.yaml)
+#
+# Each rule = WHEN it applies (context facts) + WHAT to look for in the
+# document + HOW BAD it is + WHY (source) + HOW TO FIX.
+#
+# Fields
+#   id            stable id, never reuse
+#   family        LEG legal/formal | DAT data | SEC security | IT IT clauses
+#                 | REQ requirement quality | STD standards
+#   title         short label shown to the user (FR)
+#   when          Python-like boolean over facts in 01_context_schema.yaml
+#                 ("true" = always). Evaluate with a safe evaluator
+#                 (e.g. `simpleeval`), never eval().
+#   severity      BLOQUANT | MAJEUR | MINEUR | SUGGESTION  (see README §3)
+#   severity_if_not_23_12   severity to use when subject_to_23_12 is false
+#   detect        type: structural | regex | llm | computed
+#                 hints: what to look for; patterns: regex (case-insens.)
+#   basis         legal or reference source
+#   evidence      verified_primary  = we read it in the official text
+#                 verified_secondary= read in a law firm / course / OECD source
+#                 inferred          = our reasoning or best practice
+#                 foreign_reference = French CCAG-TIC / DINUM, not binding
+#   message       what the user sees when the rule fires (FR)
+#   fix           clause id in 03_clause_library.yaml or a rewrite hint
+#   example       real defect seen in the corpus (05_corpus_findings.yaml)
+# =====================================================================
+
+severity_scale:
+  BLOQUANT:   {weight: 25, meaning: "Violates or omits a legal requirement. Commission des marchés can reject the dossier or the contract is exposed to annulment / dispute."}
+  MAJEUR:     {weight: 10, meaning: "Not illegal, but creates a real risk for this need (no IP on custom code, no SLA on a SaaS, untestable requirement)."}
+  MINEUR:     {weight: 3,  meaning: "Quality or clarity issue; fix recommended."}
+  SUGGESTION: {weight: 0,  meaning: "Good practice. Shown as an improvement, never lowers the score."}
+
+rules:
+
+# ---------------------------------------------------------------------
+# LEG – legal and formal rules (Law 23-12 + decree 15-247, still applied
+# for its regulatory provisions until new implementing texts – law art. 112)
+# ---------------------------------------------------------------------
+
+- id: LEG-001
+  family: LEG
+  title: Spécifications orientées vers une marque / un produit
+  when: "true"
+  severity: BLOQUANT
+  severity_if_not_23_12: MAJEUR
+  detect:
+    type: llm+regex
+    patterns: ['\b(HP|HPE|Dell|Lenovo|Cisco|Huawei|Fortinet|Microsoft|Oracle|VMware|Intel Xeon [A-Z]?\w*|Seagate|Western Digital|Synology|Hikvision|Dahua|Kaspersky)\b',
+               'référence\s*(constructeur|fabricant)\s*:', 'marque\s+(reconnue|imposée)']
+    hints: >
+      Flag a named brand, model or part number used as a requirement.
+      NOT a defect if (a) followed by "ou équivalent" AND (b) the essential
+      characteristics are also given so equivalence can be judged, or (c) it is
+      a compatibility constraint with an existing system that is explicitly
+      justified ("compatible avec le SIGB PMB en place").
+  basis: "Loi 23-12 art. 16 ; Décret 15-247 art. 27 – les spécifications « ne doivent pas être orientées vers un produit ou un opérateur économique déterminé »."
+  evidence: verified_primary
+  legal_refs: [LOI-23-12-ART-16, DP-15-247-ART-27]
+  message: "La spécification cite « {match} » sans mention « ou équivalent » ni caractéristiques permettant de juger l'équivalence. Risque de rejet par la commission des marchés et de recours."
+  fix: "Remplacer par des exigences de performance mesurables + « ou équivalent ». Voir clause SPEC-EQUIV."
+  example: [CORPUS-USTO-01, CORPUS-ENP-03]
+
+- id: LEG-002
+  family: LEG
+  title: Critères d'attribution et pondérations absents
+  when: "procedure != 'gre_a_gre_simple'"
+  severity: BLOQUANT
+  severity_if_not_23_12: MAJEUR
+  detect: {type: structural, hints: "Look for an evaluation section listing criteria AND points/percentages for each."}
+  basis: "Loi 23-12 art. 53 (critères et pondération dans le cahier des charges) ; Décret 15-247 art. 78 (« doivent être obligatoirement mentionnés »)."
+  evidence: verified_primary
+  legal_refs: [LOI-23-12-ART-53, DP-15-247-ART-78]
+  message: "Le cahier des charges ne précise pas les critères de choix et/ou leur pondération."
+  fix: EVAL-GRID
+  example: [CORPUS-CERIST-01]
+
+- id: LEG-003
+  family: LEG
+  title: Capacités de l'entreprise utilisées comme critère d'attribution
+  when: "true"
+  severity: BLOQUANT
+  severity_if_not_23_12: MINEUR
+  detect:
+    type: llm
+    hints: >
+      Award (notation) criteria that score the company itself – turnover, staff
+      headcount, vehicles, number of references, years of existence, ISO 9001
+      certificate of the company – instead of the offer. These belong in
+      eligibility (capacités minimales), not in scoring.
+  basis: "Décret 15-247 art. 78 – les capacités des candidats ne peuvent constituer un critère de choix (lecture via le texte du décret, à confirmer article exact par juriste)."
+  evidence: verified_primary
+  legal_refs: [DP-15-247-ART-78]
+  message: "Le critère « {match} » note les capacités du soumissionnaire et non son offre."
+  fix: "Déplacer en condition d'éligibilité (capacités minimales) ou remplacer par un critère lié à l'offre (méthodologie, équipe affectée au projet, planning)."
+  example: [CORPUS-RELIZANE-02]
+
+- id: LEG-004
+  family: LEG
+  title: Grille de notation incohérente (total, seuils, en-têtes)
+  when: "true"
+  severity: MAJEUR
+  detect: {type: computed, hints: "Sum sub-criteria points and compare with announced totals; check elimination threshold ≤ max; check each criterion has a scoring method."}
+  basis: "Décret 15-247 art. 78-79 (système d'évaluation adapté et publié) – incohérence = risque de recours (Loi 23-12 art. 56)."
+  evidence: inferred
+  legal_refs: [DP-15-247-ART-78, DP-15-247-ART-79, LOI-23-12-ART-56]
+  message: "La grille annonce {announced} points mais la somme des sous-critères vaut {computed}."
+  fix: EVAL-GRID
+  example: [CORPUS-RELIZANE-01]
+
+- id: LEG-005
+  family: LEG
+  title: Nature du prix non précisée / formule de révision manquante
+  when: "true"
+  severity: BLOQUANT
+  severity_if_not_23_12: MAJEUR
+  detect: {type: structural, hints: "Price clause stating ferme / révisable / actualisable. If révisable → a formula with indices and fixed part ≥ 15%."}
+  basis: "Loi 23-12 art. 74 ; Décret 15-247 art. 95 (clause d'actualisation et de révision), art. 97 (formule obligatoire si révisable), art. 102 (partie fixe ≥ 15 %)."
+  evidence: verified_primary
+  legal_refs: [LOI-23-12-ART-74, DP-15-247-ART-95, DP-15-247-ART-97, DP-15-247-ART-102]
+  message: "Le prix est déclaré révisable sans formule de révision (ou la nature du prix n'est pas indiquée)."
+  fix: PRIX-FERME / PRIX-REVISION
+
+- id: LEG-006
+  family: LEG
+  title: Révision de prix interdite dans ce cas
+  when: "price_type == 'revisable' and (not above_threshold or (duration_months is not None and duration_months < 3))"
+  severity: BLOQUANT
+  severity_if_not_23_12: MINEUR
+  detect: {type: computed}
+  basis: "Loi 23-12 art. 75 – pas de révision sous les seuils de l'art. 18, pour les marchés de moins de 3 mois, ni pendant la validité des offres."
+  evidence: verified_primary
+  legal_refs: [LOI-23-12-ART-75]
+  message: "Un prix révisable est prévu alors que le marché est sous le seuil / dure moins de 3 mois."
+  fix: PRIX-FERME
+
+- id: LEG-007
+  family: LEG
+  title: Pénalités de retard absentes ou incomplètes
+  when: "true"
+  severity: BLOQUANT
+  severity_if_not_23_12: MAJEUR
+  detect: {type: structural, hints: "Need ALL of: rate (taux), calculation formula, conditions of application (from which date, exemption cases), and ideally a cap."}
+  basis: "Décret 15-247 art. 95 (« le taux des pénalités financières, les modalités de leur calcul et les conditions de leur application ») ; Loi 23-12 art. 84 ; Décret 15-247 art. 147."
+  evidence: verified_primary
+  legal_refs: [DP-15-247-ART-95, LOI-23-12-ART-84, DP-15-247-ART-147]
+  message: "Les pénalités de retard sont absentes ou il manque {missing_parts}."
+  fix: PENALITES
+  example: [CORPUS-USTO-03, CORPUS-CERIST-02]
+
+- id: LEG-008
+  family: LEG
+  title: Plafond des pénalités non conforme à la pratique (10 %)
+  when: "true"
+  severity: MINEUR
+  detect: {type: regex, patterns: ['plafonn\w+\s+à\s+(\d+)\s*%']}
+  basis: "Pratique issue du décret 15-247 art. 147 / CCAG : plafond de 10 % du montant du marché (source secondaire : support de cours Univ. M'Sila ; CDC ENP 2022)."
+  evidence: verified_secondary
+  legal_refs: [DP-15-247-ART-147]
+  message: "Le plafond des pénalités ({value} %) s'écarte de la pratique de 10 %, ou aucun plafond n'est fixé."
+  fix: PENALITES
+
+- id: LEG-009
+  family: LEG
+  title: Délai d'exécution non fixé
+  when: "true"
+  severity: BLOQUANT
+  severity_if_not_23_12: MAJEUR
+  detect: {type: structural, hints: "A number of days/months and a start event (ODS, notification). Blank '……' counts as missing unless the bidder is asked to propose it AND it is scored."}
+  basis: "Décret 15-247 art. 95 (« le délai d'exécution du marché »)."
+  evidence: verified_primary
+  legal_refs: [DP-15-247-ART-95]
+  message: "Le délai d'exécution n'est pas fixé (ou laissé en blanc sans mécanisme d'engagement)."
+  fix: DELAI
+  example: [CORPUS-ENP-01]
+
+- id: LEG-010
+  family: LEG
+  title: Conditions de paiement absentes / délai > 30 jours
+  when: "true"
+  severity: BLOQUANT
+  severity_if_not_23_12: MAJEUR
+  detect: {type: structural, hints: "Payment terms (avance, acomptes, solde, pièces), and mandatement within 30 days of receipt of the invoice/situation."}
+  basis: "Décret 15-247 art. 95 (conditions de règlement) ; art. 122 (mandatement sous 30 jours, intérêts moratoires) – art. 122 via source secondaire."
+  evidence: verified_secondary
+  legal_refs: [DP-15-247-ART-95, DP-15-247-ART-122]
+  message: "Les modalités de paiement sont absentes ou prévoient un délai supérieur à 30 jours."
+  fix: PAIEMENT
+
+- id: LEG-011
+  family: LEG
+  title: Avance forfaitaire > 15 %
+  when: "true"
+  severity: BLOQUANT
+  severity_if_not_23_12: MINEUR
+  detect: {type: regex, patterns: ['avance\s+forfaitaire[^.]{0,80}?(\d{1,2})\s*%']}
+  basis: "Décret 15-247 (section avances) – taux maximum 15 % du prix initial (source secondaire : support Univ. M'Sila)."
+  evidence: verified_secondary
+  legal_refs: [DP-15-247-AVANCES]
+  message: "L'avance forfaitaire prévue ({value} %) dépasse le maximum de 15 %."
+  fix: PAIEMENT
+
+- id: LEG-012
+  family: LEG
+  title: Conditions de réception absentes
+  when: "true"
+  severity: BLOQUANT
+  severity_if_not_23_12: MAJEUR
+  detect: {type: structural, hints: "Provisional and final reception, who signs, PV, delays, reserves handling."}
+  basis: "Décret 15-247 art. 95 (« les conditions de réception ») ; art. 148 (réception provisoire / définitive)."
+  evidence: verified_primary
+  legal_refs: [DP-15-247-ART-95, DP-15-247-ART-148]
+  message: "Les conditions de réception (provisoire/définitive, PV, réserves) ne sont pas définies."
+  fix: RECEPTION
+
+- id: LEG-013
+  family: LEG
+  title: Conditions de résiliation absentes
+  when: "true"
+  severity: BLOQUANT
+  severity_if_not_23_12: MAJEUR
+  detect: {type: structural}
+  basis: "Décret 15-247 art. 95 (« les conditions de résiliation du marché »)."
+  evidence: verified_primary
+  legal_refs: [DP-15-247-ART-95]
+  message: "Aucune clause de résiliation."
+  fix: RESILIATION
+
+- id: LEG-014
+  family: LEG
+  title: Loi applicable / règlement des litiges absents
+  when: "true"
+  severity: BLOQUANT
+  severity_if_not_23_12: MAJEUR
+  detect: {type: structural}
+  basis: "Décret 15-247 art. 95 ; Loi 23-12 art. 87 (mécanisme de règlement des litiges dans le cahier des charges)."
+  evidence: verified_primary
+  legal_refs: [DP-15-247-ART-95, LOI-23-12-ART-87]
+  message: "Le cahier des charges ne prévoit pas de clause de règlement des litiges / loi applicable."
+  fix: LITIGES
+
+- id: LEG-015
+  family: LEG
+  title: Clause de secret et de confidentialité absente
+  when: "true"
+  severity: BLOQUANT
+  severity_if_not_23_12: MAJEUR
+  detect: {type: structural}
+  basis: "Décret 15-247 art. 95 (« les clauses de secret et de confidentialité »)."
+  evidence: verified_primary
+  legal_refs: [DP-15-247-ART-95]
+  message: "Pas de clause de confidentialité. Pour un marché informatique c'est aussi un risque sur les données."
+  fix: CONFIDENTIALITE
+
+- id: LEG-016
+  family: LEG
+  title: Caution de bonne exécution hors fourchette 5–10 %
+  when: "formal_procedure and (duration_months is None or duration_months > 3)"
+  severity: BLOQUANT
+  severity_if_not_23_12: MINEUR
+  detect: {type: regex, patterns: ['caution\s+de\s+bonne\s+ex[ée]cution[^.]{0,80}?(\d{1,2})\s*%']}
+  basis: "Décret 15-247 (section garanties) – entre 5 % et 10 % du montant ; dispense si délai ≤ 3 mois (source secondaire : support Univ. M'Sila ; CDC ENP 2022 applique 5 %)."
+  evidence: verified_secondary
+  legal_refs: [DP-15-247-GARANTIES]
+  message: "Caution de bonne exécution absente ou hors fourchette 5–10 % ({value})."
+  fix: GARANTIES
+  example: [CORPUS-USTO-04]
+
+- id: LEG-017
+  family: LEG
+  title: Sous-traitance non encadrée / > 40 %
+  when: "true"
+  severity: MAJEUR
+  detect: {type: llm, hints: "Subcontracting clause: allowed or forbidden; if allowed, cap ≤ 40%, declaration, approval. Foreign sole bidder: ≥ 30% to Algerian-law firms unless justified."}
+  basis: "Loi 23-12 art. 82 (≤ 40 % ; 30 % local pour soumissionnaire étranger seul)."
+  evidence: verified_primary
+  legal_refs: [LOI-23-12-ART-82]
+  message: "La sous-traitance n'est pas encadrée ou dépasse le plafond légal de 40 %."
+  fix: SOUS-TRAITANCE
+
+- id: LEG-018
+  family: LEG
+  title: Marge de préférence nationale non mentionnée
+  when: "foreign_bidders_allowed"
+  severity: BLOQUANT
+  severity_if_not_23_12: SUGGESTION
+  detect: {type: structural, hints: "Statement of the 25% margin and the method of comparison of offers."}
+  basis: "Loi 23-12 art. 62 ; Décret 15-247 art. 83 (25 %, produits d'origine algérienne / entreprises de droit algérien à capitaux majoritairement nationaux résidents) ; l'appel d'offres doit indiquer la marge et la méthode."
+  evidence: verified_primary
+  legal_refs: [LOI-23-12-ART-62, DP-15-247-ART-83]
+  message: "Les étrangers peuvent soumissionner mais la marge de préférence de 25 % et sa méthode d'application ne sont pas indiquées."
+  fix: PREFERENCE
+
+- id: LEG-019
+  family: LEG
+  title: Allotissement non justifié
+  when: "lots_count is not None"
+  severity: MINEUR
+  detect: {type: llm, hints: "If lots_count == 1 for heterogeneous items (hardware + software + cabling), or if lots exist without justification."}
+  basis: "Loi 23-12 art. 29 ; Décret 15-247 art. 31 (allotissement prévu au cahier des charges et motivé)."
+  evidence: verified_primary
+  legal_refs: [LOI-23-12-ART-29, DP-15-247-ART-31]
+  message: "Le choix d'allotissement n'est pas justifié, ou des prestations hétérogènes sont regroupées dans un seul lot (frein à la concurrence et aux PME)."
+  fix: "Créer des lots homogènes (matériel / logiciel / services) et motiver le choix en une phrase."
+
+- id: LEG-020
+  family: LEG
+  title: Durée de validité des offres absente
+  when: "formal_procedure"
+  severity: MAJEUR
+  detect: {type: regex, patterns: ['validit[ée]\s+des\s+offres[^.]{0,60}?(\d{2,3})\s*jours']}
+  basis: "Décret 15-247 art. 64 (contenu du dossier de consultation)."
+  evidence: verified_primary
+  legal_refs: [DP-15-247-ART-64]
+  message: "La durée de validité des offres n'est pas précisée."
+  fix: "Indiquer : « durée de préparation des offres + 3 mois » ou un nombre de jours (ex. 90 + 15 jours)."
+
+- id: LEG-021
+  family: LEG
+  title: Recours non mentionné
+  when: "formal_procedure"
+  severity: MINEUR
+  detect: {type: structural}
+  basis: "Loi 23-12 art. 56 (recours devant la commission des marchés compétente) ; délai de 10 jours observé dans les CDC (ENP, Relizane)."
+  evidence: verified_primary
+  legal_refs: [LOI-23-12-ART-56]
+  message: "Le cahier des charges ne mentionne pas la voie et le délai de recours."
+  fix: "Ajouter l'article « Recours » (commission compétente, délai de 10 jours à compter de la publication de l'attribution provisoire)."
+
+- id: LEG-022
+  family: LEG
+  title: Procédure incohérente avec le montant
+  when: "amount_ttc_dzd is not None and procedure is not None"
+  severity: BLOQUANT
+  severity_if_not_23_12: SUGGESTION
+  detect: {type: computed, hints: "procedure == 'consultation' and above_threshold → defect."}
+  basis: "Loi 23-12 art. 18 (procédure de consultation sous les seuils) ; seuils Décret 15-247 art. 13 : 12 M DA fournitures, 6 M DA services/études, TTC. Seuils à reconfirmer (texte postérieur possible)."
+  evidence: verified_primary
+  legal_refs: [LOI-23-12-ART-18, DP-15-247-ART-13]
+  message: "Le montant estimé ({amount} DA TTC) dépasse le seuil de {threshold} DA : une consultation ne suffit pas."
+  fix: "Passer en appel d'offres, ou vérifier si le besoin a été fractionné artificiellement."
+
+- id: LEG-023
+  family: LEG
+  title: Négociation prévue dans un appel d'offres
+  when: "procedure in ['ao_ouvert','ao_ouvert_capacites_minimales','ao_restreint']"
+  severity: BLOQUANT
+  severity_if_not_23_12: SUGGESTION
+  detect: {type: regex, patterns: ['n[ée]gociation', 'n[ée]gocier']}
+  basis: "Loi 23-12 art. 54 (aucune négociation dans l'appel d'offres)."
+  evidence: verified_secondary
+  legal_refs: [LOI-23-12-ART-54]
+  message: "Le cahier des charges prévoit une négociation avec les soumissionnaires dans un appel d'offres."
+  fix: "Supprimer ; seules les demandes de clarification écrites sont possibles."
+
+- id: LEG-024
+  family: LEG
+  title: Références juridiques absentes ou obsolètes
+  when: "true"
+  severity: MAJEUR
+  severity_if_not_23_12: MINEUR
+  detect:
+    type: regex
+    patterns: ['23-12', '15-247', '10-236', '02-250']
+    hints: "Must cite Law 23-12 and decree 15-247 (still applicable). Citing only 10-236 or 02-250 (repealed) is a defect. Check number/date typos (e.g. '12-23', '12-25')."
+  basis: "Loi 23-12 art. 72 (le marché vise la loi et la réglementation en vigueur) ; art. 112 (dispositions réglementaires antérieures maintenues jusqu'aux nouveaux textes)."
+  evidence: verified_primary
+  legal_refs: [LOI-23-12-ART-72, LOI-23-12-ART-112]
+  message: "Les visas juridiques sont absents, erronés ou citent des textes abrogés ({match})."
+  fix: VISAS
+  example: [CORPUS-RELIZANE-03]
+
+- id: LEG-025
+  family: LEG
+  title: Incohérence d'identité (service contractant, objet, dates)
+  when: "true"
+  severity: MAJEUR
+  detect: {type: llm, hints: "Buyer name in header vs body vs contract; object title vs lots; dates in the past or inconsistent; tender number mismatch."}
+  basis: "Sécurité juridique ; Décret 15-247 art. 64 (description précise de l'objet)."
+  evidence: inferred
+  legal_refs: [DP-15-247-ART-64]
+  message: "Le document mentionne deux services contractants / objets / dates différents : {match}."
+  fix: "Harmoniser l'en-tête, l'objet et le projet de marché."
+  example: [CORPUS-USTO-02]
+
+- id: LEG-026
+  family: LEG
+  title: Lot réservé TPE / start-up mal défini
+  when: "reserved_lot_startup_tpe"
+  severity: MAJEUR
+  detect: {type: llm, hints: "Reserved lot must state who is eligible (label start-up, micro-entreprise), proof required, and its own proportionate eligibility thresholds."}
+  basis: "Loi 23-12 art. 58 (réserve jusqu'à 20 % pour TPE/PME et start-ups labellisées) ; label start-up : D.E. 20-254 modifié par D.E. 25-311."
+  evidence: verified_primary
+  legal_refs: [LOI-23-12-ART-58]
+  message: "Un lot est réservé aux micro-entreprises / start-ups sans critères d'éligibilité clairs."
+  fix: "Préciser : bénéficiaires, pièce justificative (label en cours de validité), seuils adaptés."
+  example: [CORPUS-RELIZANE-04]
+
+- id: LEG-027
+  family: LEG
+  title: Clause d'information sur les coûts absente
+  when: "subject_to_23_12 and above_threshold"
+  severity: MINEUR
+  detect: {type: structural}
+  basis: "Loi 23-12 art. 79 (clause obligeant le titulaire à fournir les éléments de contrôle des coûts) – portée exacte à confirmer par juriste."
+  evidence: verified_primary
+  legal_refs: [LOI-23-12-ART-79]
+  message: "Pas de clause obligeant le titulaire à communiquer les éléments de contrôle des coûts."
+  fix: "Ajouter un article « Contrôle des coûts » (à valider juridiquement)."
+
+# ---------------------------------------------------------------------
+# DAT – personal data (Law 18-07 as amended by Law 25-11)
+# ---------------------------------------------------------------------
+
+- id: DAT-001
+  family: DAT
+  title: Sous-traitance de données personnelles non encadrée
+  when: "personal_data != 'none' and provider_processes_data"
+  severity: BLOQUANT
+  detect: {type: llm, hints: "Clause stating the provider acts only on the buyer's instructions, gives security guarantees, keeps confidentiality, cannot reuse data, and notifies breaches."}
+  basis: "Loi 18-07 (modifiée par Loi 25-11) : sous-traitant lié par contrat écrit, agit sur instruction, garanties de sécurité (art. 38-40 ; source : guide CMS)."
+  evidence: verified_secondary
+  legal_refs: [LOI-18-07-ART-38-40]
+  message: "Le titulaire aura accès à des données personnelles mais le cahier des charges ne contient pas de clause de sous-traitance des données (instructions, sécurité, confidentialité, non-réutilisation)."
+  fix: DONNEES-PERSO
+
+- id: DAT-002
+  family: DAT
+  title: Hébergement / transfert de données personnelles hors d'Algérie
+  when: "personal_data != 'none' and hosting == 'provider_abroad'"
+  severity: BLOQUANT
+  detect: {type: llm}
+  basis: "Loi 18-07 : transfert vers un État étranger soumis à autorisation de l'ANPDP et à un niveau de protection adéquat (art. 45 bis 13-14 ajoutés par Loi 25-11 ; source : guide CMS)."
+  evidence: verified_secondary
+  legal_refs: [LOI-18-07-ART-45BIS13]
+  message: "Les données personnelles seraient hébergées à l'étranger sans exigence d'autorisation de l'ANPDP."
+  fix: HEBERGEMENT-DZ
+
+- id: DAT-003
+  family: DAT
+  title: Notification des violations de données absente
+  when: "personal_data != 'none' and provider_processes_data"
+  severity: MAJEUR
+  detect: {type: structural}
+  basis: "Loi 18-07 modifiée (art. 45 bis 8) : le responsable notifie l'ANPDP sous 5 jours ; le sous-traitant prévient le responsable sans délai (source : guide CMS)."
+  evidence: verified_secondary
+  legal_refs: [LOI-18-07-ART-45BIS8]
+  message: "Aucune obligation pour le titulaire de signaler une violation de données (le service contractant doit notifier l'ANPDP sous 5 jours)."
+  fix: DONNEES-PERSO
+
+- id: DAT-004
+  family: DAT
+  title: Localisation des données en Algérie non exigée (cloud / SaaS)
+  when: "('saas' in it_categories or 'hosting' in it_categories) and data_classification != 'public'"
+  severity: MAJEUR
+  detect: {type: llm}
+  basis: "Décision ARPT/ARPCE n° 48/SP/PC/ARPT/17 (hébergeurs cloud : données des clients sur le territoire national) ; pratique observée : CDC CERIST 2026 exige des serveurs en Algérie. Orientation nationale : Centre national des services numériques / ANDCD (2026)."
+  evidence: verified_secondary
+  legal_refs: [ARPT-48-2017]
+  message: "Le service est hébergé chez le prestataire mais le cahier des charges n'exige pas que les données restent en Algérie."
+  fix: HEBERGEMENT-DZ
+  example: [CORPUS-CERIST-03]
+
+- id: DAT-005
+  family: DAT
+  title: Restitution / destruction des données en fin de marché absente
+  when: "provider_processes_data"
+  severity: MAJEUR
+  detect: {type: structural}
+  basis: "Loi 18-07 (obligations du sous-traitant) + bonne pratique réversibilité (CCAG-TIC France, réf.)."
+  evidence: inferred
+  legal_refs: [LOI-18-07-ART-38-40, REF-CCAG-TIC]
+  message: "Rien ne prévoit la restitution des données (format, délai) ni leur destruction certifiée en fin de marché."
+  fix: REVERSIBILITE
+
+# ---------------------------------------------------------------------
+# SEC – cybersecurity (Decree 20-05 amended 25-298; Presidential decree
+# 26-07 of 7 Jan 2026 on public-sector cybersecurity structures)
+# ---------------------------------------------------------------------
+
+- id: SEC-001
+  family: SEC
+  title: Aucune exigence de sécurité pour un système connecté
+  when: "connected_to_network and (has_software or has_service_run or 'network' in it_categories or 'cctv_security' in it_categories)"
+  severity: MAJEUR
+  detect: {type: llm, hints: "Any security requirements: authentication, access rights, logging, encryption, patching, vulnerability handling, hardening."}
+  basis: "Décret présidentiel 26-07 (7 janv. 2026) : les institutions intègrent des exigences de sécurité et de confidentialité dans les contrats avec les prestataires (source : APA News, Acteurs publics). Loi 18-07 art. 38 si données personnelles."
+  evidence: verified_secondary
+  legal_refs: [DP-26-07, LOI-18-07-ART-38-40]
+  message: "Le système sera connecté au réseau mais aucune exigence de sécurité n'est formulée."
+  fix: SECURITE
+  example: [CORPUS-USTO-05, CORPUS-ENP-04]
+
+- id: SEC-002
+  family: SEC
+  title: Exigences de sécurité non vérifiables
+  when: "connected_to_network and has_software"
+  severity: MINEUR
+  detect: {type: llm, hints: "Statements like 'solution sécurisée', 'haut niveau de sécurité' without measurable controls."}
+  basis: "ISO/IEC/IEEE 29148 (exigence vérifiable) – référence qualité, non obligatoire."
+  evidence: inferred
+  legal_refs: [REF-ISO-29148]
+  message: "« {match} » n'est pas vérifiable. Préciser les mesures attendues et comment elles seront testées."
+  fix: SECURITE
+
+- id: SEC-003
+  family: SEC
+  title: Notification d'incident de sécurité par le titulaire absente
+  when: "has_service_run"
+  severity: MAJEUR
+  detect: {type: structural}
+  basis: "Décret présidentiel 26-07 : signalement « sans délai » des incidents aux autorités compétentes ; le service contractant doit donc l'exiger de ses prestataires (déduction)."
+  evidence: inferred
+  legal_refs: [DP-26-07]
+  message: "Le titulaire exploite ou maintient le système mais n'a aucune obligation de signaler les incidents de sécurité."
+  fix: SECURITE
+
+- id: SEC-004
+  family: SEC
+  title: Audit / test de sécurité avant mise en production absent
+  when: "('custom_dev' in it_categories or 'saas' in it_categories) and (public_facing or personal_data != 'none')"
+  severity: MINEUR
+  detect: {type: structural}
+  basis: "Décret 26-07 (audits périodiques des SI) ; bonne pratique."
+  evidence: inferred
+  legal_refs: [DP-26-07]
+  message: "Aucun test d'intrusion ou audit de sécurité n'est prévu avant la mise en service."
+  fix: SECURITE
+
+# ---------------------------------------------------------------------
+# IT – IT-specific contractual clauses
+# (Algeria has no IT CCAG: we use the French CCAG-TIC 2021 as reference.
+#  These rules are MAJEUR at most, never BLOQUANT, because no Algerian text
+#  imposes them. The severity reflects the risk for THIS need.)
+# ---------------------------------------------------------------------
+
+- id: IT-001
+  family: IT
+  title: Propriété intellectuelle des développements spécifiques non réglée
+  when: "'custom_dev' in it_categories or 'integration' in it_categories"
+  severity: MAJEUR
+  detect: {type: structural, hints: "Who owns specific developments, rights granted (use, modify, distribute), on pre-existing components and open source."}
+  basis: "Référence : CCAG-TIC France 2021 (chapitre propriété intellectuelle, options cession/concession). Droit algérien : Ordonnance 03-05 droits d'auteur (logiciel protégé) – cession à prévoir par écrit."
+  evidence: foreign_reference
+  legal_refs: [REF-CCAG-TIC]
+  message: "Le marché prévoit un développement spécifique mais ne dit pas qui en détient les droits. Sans clause, l'administration risque de ne pas pouvoir modifier ou réutiliser le logiciel."
+  fix: PI-DEV
+  example: [CORPUS-CERIST-04]
+
+- id: IT-002
+  family: IT
+  title: Livraison du code source et de la documentation technique absente
+  when: "'custom_dev' in it_categories"
+  severity: MAJEUR
+  detect: {type: structural}
+  basis: "Bonne pratique (CCAG-TIC France ; Loi 23-12 art. 16 esprit de non-dépendance). ANDSISN 2026 : référentiel national de composants logiciels réutilisables."
+  evidence: inferred
+  legal_refs: [LOI-23-12-ART-16]
+  message: "Le code source, les scripts de déploiement et la documentation technique ne sont pas des livrables."
+  fix: PI-DEV
+
+- id: IT-003
+  family: IT
+  title: Modèle de licence non précisé
+  when: "'software_licence' in it_categories or 'saas' in it_categories"
+  severity: MAJEUR
+  detect: {type: llm, hints: "Type (perpetual/subscription), metric (users, cores, devices), quantity, duration, updates included, transferability."}
+  basis: "Bonne pratique ; sans métrique, les offres ne sont pas comparables (Décret 15-247 art. 64 – description précise)."
+  evidence: inferred
+  legal_refs: [DP-15-247-ART-64]
+  message: "La licence est demandée sans type, métrique, quantité ou durée."
+  fix: LICENCES
+  example: [CORPUS-USTO-06, CORPUS-CERIST-05]
+
+- id: IT-004
+  family: IT
+  title: Durée d'abonnement d'une composante non précisée
+  when: "has_software or 'hardware' in it_categories"
+  severity: MAJEUR
+  detect: {type: llm, hints: "A component sold by subscription (hypervisor, antivirus, cloud, support) without a duration and renewal terms."}
+  basis: "Bonne pratique ; prix non comparable sinon."
+  evidence: inferred
+  message: "« {match} » est un abonnement mais sa durée et ses conditions de renouvellement ne sont pas fixées."
+  fix: LICENCES
+  example: [CORPUS-USTO-06]
+
+- id: IT-005
+  family: IT
+  title: Réversibilité absente
+  when: "'saas' in it_categories or 'hosting' in it_categories or 'infogerance' in it_categories or ('maintenance' in it_categories and (duration_months or 0) >= 12)"
+  severity: MAJEUR
+  detect: {type: structural}
+  basis: "Référence : CCAG-TIC France (réversibilité) ; risque de dépendance au fournisseur."
+  evidence: foreign_reference
+  legal_refs: [REF-CCAG-TIC]
+  message: "Aucun plan de réversibilité : en fin de marché, les données et le service ne pourront pas être repris par un autre prestataire."
+  fix: REVERSIBILITE
+
+- id: IT-006
+  family: IT
+  title: Niveaux de service (SLA) absents
+  when: "has_service_run"
+  severity: MAJEUR
+  detect: {type: llm, hints: "Availability %, response and resolution times per severity level, support hours, measurement method, penalties linked to SLA."}
+  basis: "Bonne pratique ITIL / ISO/IEC 20000 (référence) ; Décret 15-247 art. 95 exige des pénalités applicables → SLA nécessaire pour les rendre mesurables."
+  evidence: inferred
+  legal_refs: [DP-15-247-ART-95]
+  message: "Le service est exploité/maintenu par le titulaire mais aucun niveau de service mesurable n'est fixé."
+  fix: SLA
+  example: [CORPUS-CERIST-02, CORPUS-USTO-07]
+
+- id: IT-007
+  family: IT
+  title: Recette / tests d'acceptation non définis
+  when: "has_software or 'network' in it_categories or 'cctv_security' in it_categories"
+  severity: MAJEUR
+  detect: {type: structural, hints: "Test plan, who runs it, acceptance criteria, duration, VA (vérification d'aptitude) then VSR (vérification de service régulier), consequence of failure."}
+  basis: "Décret 15-247 art. 95 / 148 (conditions de réception) ; méthode VA/VSR : CCAG-TIC France (réf.)."
+  evidence: foreign_reference
+  legal_refs: [DP-15-247-ART-148, REF-CCAG-TIC]
+  message: "La réception ne prévoit aucun protocole de recette (tests, critères d'acceptation, période de bon fonctionnement)."
+  fix: RECETTE
+  example: [CORPUS-USTO-08, CORPUS-ENP-05]
+
+- id: IT-008
+  family: IT
+  title: Contrôle de conformité à la livraison non défini (matériel)
+  when: "hardware_only"
+  severity: MINEUR
+  detect: {type: structural}
+  basis: "Décret 15-247 art. 148 (réception)."
+  evidence: inferred
+  legal_refs: [DP-15-247-ART-148]
+  message: "Pour du matériel, préciser la vérification à la livraison (quantités, conformité aux fiches techniques, mise en service)."
+  fix: RECETTE
+
+- id: IT-009
+  family: IT
+  title: Garantie absente, en blanc ou sous le minimum légal
+  when: "'hardware' in it_categories or 'network' in it_categories or 'cctv_security' in it_categories"
+  severity: MAJEUR
+  detect: {type: llm, hints: "Duration, start (réception provisoire), scope (pièces, main d'œuvre, déplacement), intervention delay, replacement if repeated failure."}
+  basis: "Garantie légale des biens : D.E. 13-327 (durées par catégorie – à confirmer) ; CDC observés : minimum 12 ou 24 mois."
+  evidence: verified_secondary
+  message: "La garantie n'est pas définie (durée, point de départ, contenu, délai d'intervention)."
+  fix: GARANTIE-MATERIEL
+  example: [CORPUS-ENP-01, CORPUS-USTO-04]
+
+- id: IT-010
+  family: IT
+  title: Maintenance après garantie / disponibilité des pièces absente
+  when: "('hardware' in it_categories or has_software) and critical_service"
+  severity: MINEUR
+  detect: {type: structural}
+  basis: "Bonne pratique (coût total de possession ; Décret 15-247 art. 78 autorise le critère coût global / SAV)."
+  evidence: inferred
+  legal_refs: [DP-15-247-ART-78]
+  message: "Rien sur la maintenance après garantie, la disponibilité des pièces ou la fin de support des équipements."
+  fix: MAINTENANCE
+
+- id: IT-011
+  family: IT
+  title: Formation non spécifiée
+  when: "training_needed or has_software"
+  severity: MINEUR
+  detect: {type: llm, hints: "Audience, number of people, duration, place, materials, evaluation."}
+  basis: "Bonne pratique."
+  evidence: inferred
+  message: "La formation est mentionnée sans public, durée, lieu ni supports (ou absente)."
+  fix: FORMATION
+
+- id: IT-012
+  family: IT
+  title: Livrables documentaires non listés
+  when: "has_software"
+  severity: MINEUR
+  detect: {type: structural}
+  basis: "Bonne pratique."
+  evidence: inferred
+  message: "Les documents à livrer (manuel utilisateur, guide d'administration, dossier d'architecture, procédures d'exploitation) ne sont pas listés."
+  fix: LIVRABLES
+
+- id: IT-013
+  family: IT
+  title: Interopérabilité / formats ouverts / API non exigés
+  when: "len(integrations or []) > 0 or 'saas' in it_categories or 'custom_dev' in it_categories"
+  severity: MAJEUR
+  detect: {type: llm}
+  basis: "Bonne pratique ; orientation nationale (ANDSISN 2026 : architecture de référence). Compatibilité avec l'existant = seule justification admise d'une référence à un produit (voir LEG-001)."
+  evidence: inferred
+  message: "Le système doit échanger avec {integrations} mais les interfaces, formats et API ne sont pas spécifiés."
+  fix: INTEROP
+  example: [CORPUS-ENP-06]
+
+- id: IT-014
+  family: IT
+  title: Reprise des données existantes non définie
+  when: "migration_existing_data"
+  severity: MAJEUR
+  detect: {type: structural}
+  basis: "Bonne pratique."
+  evidence: inferred
+  message: "Une migration de données est nécessaire mais son périmètre, ses responsabilités et sa validation ne sont pas définis."
+  fix: MIGRATION
+
+- id: IT-015
+  family: IT
+  title: Pilotage de projet absent (planning, jalons, comité)
+  when: "'custom_dev' in it_categories or 'integration' in it_categories"
+  severity: MAJEUR
+  detect: {type: structural}
+  basis: "Bonne pratique (Décret 15-247 art. 79 : évaluation proportionnée à la complexité)."
+  evidence: inferred
+  legal_refs: [DP-15-247-ART-79]
+  message: "Pas de planning, jalons, comité de pilotage ni chef de projet désigné pour un projet de développement/intégration."
+  fix: PILOTAGE
+
+- id: IT-016
+  family: IT
+  title: Périmètre « sur mesure » non défini
+  when: "'custom_dev' in it_categories"
+  severity: MAJEUR
+  detect: {type: regex, patterns: ['sur\s+mesure', 'selon\s+les\s+besoins', 'toute\s+autre\s+fonctionnalit[ée]', 'à\s+la\s+demande']}
+  basis: "Décret 15-247 art. 27 / 64 (besoin précisément déterminé)."
+  evidence: verified_primary
+  legal_refs: [DP-15-247-ART-27, DP-15-247-ART-64]
+  message: "« {match} » laisse le périmètre ouvert : impossible de chiffrer, de recetter ou de pénaliser."
+  fix: "Lister les fonctionnalités attendues (user stories ou exigences numérotées) ou prévoir un bon de commande à prix unitaires (jour/homme) avec plafond."
+  example: [CORPUS-CERIST-04]
+
+- id: IT-017
+  family: IT
+  title: Autorisation constructeur exigée de façon disproportionnée
+  when: "'hardware' in it_categories"
+  severity: MINEUR
+  detect: {type: regex, patterns: ['agr[ée]ment\s+(du\s+)?(constructeur|fabricant)', 'autorisation\s+(du\s+)?(constructeur|fabricant)', 'MAF']}
+  basis: "Loi 23-12 art. 5 (libre accès) – la question est la proportionnalité ; acceptable pour garantir garantie constructeur et SAV (déduction)."
+  evidence: inferred
+  legal_refs: [LOI-23-12-ART-5]
+  message: "L'autorisation constructeur est exigée. Vérifier qu'elle est justifiée (garantie constructeur) et qu'une alternative existe (certificat d'origine, revendeur agréé)."
+  fix: "Justifier l'exigence par la garantie constructeur, accepter les preuves équivalentes."
+  example: [CORPUS-BA-01]
+
+- id: IT-018
+  family: IT
+  title: Équipements en fin de vie / mises à jour non garanties
+  when: "'hardware' in it_categories or 'network' in it_categories"
+  severity: SUGGESTION
+  detect: {type: structural}
+  basis: "Bonne pratique sécurité (mises à jour firmware)."
+  evidence: inferred
+  message: "Exiger que les équipements ne soient pas annoncés en fin de vie et que les mises à jour de sécurité soient fournies pendant X années."
+  fix: MAINTENANCE
+
+- id: IT-019
+  family: IT
+  title: Langue arabe / accessibilité pour un service au public
+  when: "public_facing"
+  severity: SUGGESTION
+  detect: {type: structural}
+  basis: "Constitution (arabe langue officielle ; tamazight langue officielle) – application aux interfaces : déduction. WCAG 2.1 (référence)."
+  evidence: inferred
+  message: "Le service s'adresse au public : préciser les langues de l'interface (arabe, français, tamazight) et un niveau d'accessibilité."
+  fix: "Ajouter une exigence de langues et d'accessibilité (WCAG 2.1 niveau AA ou équivalent)."
+
+# ---------------------------------------------------------------------
+# REQ – quality of requirements (ISO/IEC/IEEE 29148 used as a quality
+# lens; never cited as a legal requirement)
+# ---------------------------------------------------------------------
+
+- id: REQ-001
+  family: REQ
+  title: Terme vague ou subjectif
+  when: "true"
+  severity: MAJEUR
+  detect:
+    type: regex+llm
+    patterns: ['haut(e)?\s+gamme', 'derni[èe]re\s+g[ée]n[ée]ration', 'performant', 'moderne', 'de\s+qualit[ée]', 'notori[ée]t[ée]', 'robuste', 'convivial', 'ergonomique', 'r[ée]cent', 'suffisant', 'adapt[ée]', 'r[ée]put[ée]', 'standard', 'etc\.?']
+    hints: "Fire only when the term is the requirement itself (not when followed by a measurable value)."
+  basis: "Décret 15-247 art. 27 (spécifications techniques détaillées sur la base de normes, de performances ou d'exigences fonctionnelles) ; ISO/IEC/IEEE 29148 (réf.)."
+  evidence: verified_primary
+  legal_refs: [DP-15-247-ART-27, REF-ISO-29148]
+  message: "« {match} » n'est pas mesurable : deux soumissionnaires peuvent l'interpréter différemment et la commission ne peut pas le vérifier."
+  fix: "Remplacer par une valeur minimale mesurable (ex. « processeur ≥ 8 cœurs, score PassMark ≥ 15 000 ou équivalent »)."
+  example: [CORPUS-USTO-01, CORPUS-ENP-07, CORPUS-RELIZANE-05]
+
+- id: REQ-002
+  family: REQ
+  title: Critère de notation sans barème
+  when: "true"
+  severity: MAJEUR
+  detect: {type: llm, hints: "Criterion scored 'excellent/bon/acceptable' or 'appréciation de la commission' without what earns each level."}
+  basis: "Décret 15-247 art. 78-79 ; Loi 23-12 art. 5 (égalité de traitement, transparence)."
+  evidence: verified_primary
+  legal_refs: [DP-15-247-ART-78, DP-15-247-ART-79, LOI-23-12-ART-5]
+  message: "Le critère « {match} » est noté sans barème explicite : risque d'arbitraire et de recours."
+  fix: EVAL-GRID
+  example: [CORPUS-RELIZANE-05]
+
+- id: REQ-003
+  family: REQ
+  title: Incohérence chiffrée (quantités, unités, volumes)
+  when: "true"
+  severity: MAJEUR
+  detect: {type: computed+llm, hints: "Compare quantities between specs, BPU and DQE; units (VA vs kVA); volumes (per day vs per year); totals."}
+  basis: "Décret 15-247 art. 64 (description précise) ; erreur de quantité = offres non comparables."
+  evidence: inferred
+  legal_refs: [DP-15-247-ART-64]
+  message: "Incohérence : {a} contre {b}."
+  fix: "Aligner la valeur dans les spécifications, le BPU et le DQE."
+  example: [CORPUS-USTO-09, CORPUS-CERIST-06]
+
+- id: REQ-004
+  family: REQ
+  title: Champs laissés en blanc
+  when: "true"
+  severity: MAJEUR
+  detect: {type: regex, patterns: ['\.{5,}', '…{2,}', '_{5,}', '\[\s*à\s+compl[ée]ter\s*\]', 'XX+']}
+  hints: "Ignore blanks in bidder forms (lettre de soumission, déclarations) – those are meant to be filled by bidders."
+  basis: "Décret 15-247 art. 95 (mentions obligatoires)."
+  evidence: inferred
+  legal_refs: [DP-15-247-ART-95]
+  message: "La clause « {context} » contient un blanc dans une partie que le service contractant doit remplir."
+  fix: "Compléter ou transformer en engagement du soumissionnaire noté dans la grille."
+  example: [CORPUS-ENP-01]
+
+- id: REQ-005
+  family: REQ
+  title: Exigence non vérifiable
+  when: "true"
+  severity: MAJEUR
+  detect: {type: llm, hints: "Requirement with no way to verify at reception (no value, no test, no document)."}
+  basis: "ISO/IEC/IEEE 29148 (réf.) ; Décret 15-247 art. 95 (conditions de réception)."
+  evidence: inferred
+  legal_refs: [REF-ISO-29148, DP-15-247-ART-95]
+  message: "« {match} » ne peut pas être vérifié à la réception."
+  fix: "Ajouter un critère de vérification (valeur, test, document justificatif)."
+
+- id: REQ-006
+  family: REQ
+  title: Contradiction entre deux clauses
+  when: "true"
+  severity: MAJEUR
+  detect: {type: llm, hints: "Two clauses giving different values for the same thing (deadline, warranty, penalty rate, payment delay); permission vs prohibition (e.g. art. X forbids brand orientation, specs name brands)."}
+  basis: "Sécurité juridique (ordre de priorité des pièces à prévoir)."
+  evidence: inferred
+  message: "L'article {a} et l'article {b} se contredisent : {detail}."
+  fix: "Corriger la valeur et ajouter un article « Pièces constitutives et ordre de priorité »."
+  example: [CORPUS-ENP-03, CORPUS-RELIZANE-06]
+
+- id: REQ-007
+  family: REQ
+  title: Numérotation / renvois erronés
+  when: "true"
+  severity: MINEUR
+  detect: {type: computed, hints: "Duplicate article numbers, references to non-existent articles."}
+  basis: "Qualité rédactionnelle."
+  evidence: inferred
+  message: "Article {n} numéroté deux fois / renvoi vers un article inexistant."
+  fix: "Renuméroter."
+  example: [CORPUS-ENP-02]
+
+- id: REQ-008
+  family: REQ
+  title: Éligibilité disproportionnée
+  when: "true"
+  severity: MINEUR
+  detect: {type: llm, hints: "Turnover ≥ 100% of the offer, too many references, years of existence; compare to amount."}
+  basis: "OCDE, Revue du système de passation en Algérie (critères financiers proportionnés, accès PME) ; Loi 23-12 art. 5."
+  evidence: verified_secondary
+  legal_refs: [LOI-23-12-ART-5]
+  message: "L'exigence « {match} » paraît disproportionnée par rapport au montant et peut exclure des PME/start-ups."
+  fix: "Viser un chiffre d'affaires moyen ≤ 50 % du montant estimé et 1 à 2 références similaires."
+  example: [CORPUS-BA-02]
+
+# --- v0.2 (2026-12-18): requirements-engineering method rules, promoted from
+# the reference library (SOP 5). Method, not law: never above MAJEUR,
+# evidence: inferred, basis = ISO/IEC/IEEE 29148 + SRS guide (vendor_guide).
+
+- id: REQ-009
+  family: REQ
+  title: Exigence non atomique (plusieurs besoins dans une phrase)
+  when: "has_software or 'network' in it_categories"
+  severity: MINEUR
+  detect: {type: llm, hints: "A single numbered requirement that bundles several independent needs ('le système doit gérer les utilisateurs, éditer les rapports et envoyer des SMS'). Each need must be verifiable on its own. A list of characteristics of ONE item (a server's CPU, RAM, disk) is NOT a defect."}
+  basis: "ISO/IEC/IEEE 29148 (exigence singulière / atomique) – référence qualité ; guide SRS ctrlf5, étape 3 (vendor_guide)."
+  evidence: inferred
+  legal_refs: [REF-ISO-29148, REF-CTRLF5-SRS]
+  message: "« {match} » regroupe plusieurs besoins : il ne pourra pas être recetté ni pénalisé exigence par exigence."
+  fix: "Découper en exigences numérotées, une par besoin (EF-01, EF-02…), chacune avec son critère d'acceptation."
+  reference_topics: [functional]
+
+- id: REQ-010
+  family: REQ
+  title: Exigence fonctionnelle sans critère d'acceptation
+  when: "has_software"
+  severity: MAJEUR
+  detect: {type: llm, hints: "Functional requirements with no measurable acceptance criterion (expected result, value, test). A general 'recette' article without per-requirement criteria does not satisfy this rule."}
+  basis: "ISO/IEC/IEEE 29148 (exigence vérifiable) ; guide SRS ctrlf5, étape 9 « Include Acceptance Criteria » (vendor_guide) ; Décret 15-247 art. 95 (conditions de réception)."
+  evidence: inferred
+  legal_refs: [REF-ISO-29148, REF-CTRLF5-SRS, DP-15-247-ART-95]
+  message: "Les exigences fonctionnelles n'ont pas de critère d'acceptation mesurable (ex. « {match} ») : la recette ne pourra pas trancher."
+  fix: RECETTE
+  reference_topics: [acceptance_criteria]
+
+- id: REQ-011
+  family: REQ
+  title: Exigences sans identifiant ni priorité
+  when: "has_software"
+  severity: MINEUR
+  detect: {type: computed+llm, hints: "Functional requirements are not numbered (EF-01…) and/or have no priority (Must/Should, Obligatoire/Souhaitable). Numbering lets the grid, the recette and the penalties refer to a requirement."}
+  basis: "ISO/IEC/IEEE 29148 (identification, priorité) ; guide SRS ctrlf5, étape 4 « Prioritize Requirements » (MoSCoW, vendor_guide)."
+  evidence: inferred
+  legal_refs: [REF-ISO-29148, REF-CTRLF5-SRS]
+  message: "Les exigences ne sont pas numérotées et/ou n'ont pas de priorité (obligatoire / souhaitable)."
+  fix: "Numéroter chaque exigence (EF-xx, ENF-xx) et indiquer Obligatoire ou Souhaitable ; les options souhaitables peuvent devenir des lignes optionnelles du BPU."
+  reference_topics: [prioritisation]
+
+- id: REQ-012
+  family: REQ
+  title: Section de spécification attendue absente
+  when: "true"
+  severity: MINEUR
+  detect: {type: structural, hints: "Computed from section mapping (06_cps_structure.yaml): a section whose `required` is true for this dossier is not found, and no other rule already reports it. One finding listing all missing sections."}
+  basis: "Structure type d'un CDC informatique (06_cps_structure.yaml, corpus ENP/USTO/Relizane) ; ISO/IEC/IEEE 29148 (contenu d'une spécification) ; guide SRS ctrlf5 (vendor_guide)."
+  evidence: inferred
+  legal_refs: [REF-ISO-29148, REF-CTRLF5-SRS]
+  message: "Sections attendues non trouvées dans le document : {missing_sections}."
+  fix: "Ajouter les sections manquantes à partir du squelette type (mode Guide)."
+  reference_topics: [scope, stakeholders, assumptions_constraints, acceptance_criteria]
+
+# ---------------------------------------------------------------------
+# STD – standards and certifications.
+# Principle: a missing ISO is NEVER a legal defect by itself.
+#   - The NEED (security, quality, interoperability) is what is checked
+#     (SEC-*, IT-*). The ISO is one way to prove it.
+#   - Demanding an ISO can itself be a defect (no equivalence, not
+#     proportionate, used as award criterion).
+# ---------------------------------------------------------------------
+
+- id: STD-001
+  family: STD
+  title: Certification / norme exigée sans « ou équivalent »
+  when: "true"
+  severity: MAJEUR
+  severity_if_not_23_12: MINEUR
+  detect: {type: regex+llm, patterns: ['ISO\s*/?\s*(IEC\s*)?\d{3,5}', 'certifi[ée]\s+ISO', 'NF\s+[A-Z]?\s*\d+', 'marquage\s+CE\b', 'TIA-?942', 'Tier\s+(III|IV|3|4)']}
+  basis: "Loi 23-12 art. 16 / Décret 15-247 art. 27 (non-orientation) ; OCDE : les références aux normes doivent être accompagnées de « ou équivalent »."
+  evidence: verified_secondary
+  legal_refs: [LOI-23-12-ART-16, DP-15-247-ART-27]
+  message: "La norme « {match} » est exigée sans accepter de preuve équivalente : cela peut exclure des entreprises capables (dont les PME et start-ups algériennes)."
+  fix: SPEC-EQUIV
+
+- id: STD-002
+  family: STD
+  title: Certification disproportionnée par rapport à l'objet
+  when: "true"
+  severity: MAJEUR
+  detect: {type: llm, hints: "ISO 27001 / Tier III / CMMI demanded for a simple hardware purchase or small service; ISO 9001 company certificate as eligibility for a 2 M DA purchase."}
+  basis: "Loi 23-12 art. 5 (libre accès) et art. 16 – proportionnalité (déduction)."
+  evidence: inferred
+  legal_refs: [LOI-23-12-ART-5, LOI-23-12-ART-16]
+  message: "Exiger « {match} » pour cet objet ({nature}, {amount} DA) est disproportionné et réduit la concurrence."
+  fix: "Supprimer ou remplacer par l'exigence de résultat (ex. mesures de sécurité listées) avec preuve libre."
+
+- id: STD-003
+  family: STD
+  title: Certification utilisée comme critère de notation
+  when: "true"
+  severity: MAJEUR
+  severity_if_not_23_12: MINEUR
+  detect: {type: llm}
+  basis: "Décret 15-247 art. 78 (capacités ≠ critère de choix) – une certification de l'entreprise est une capacité (déduction)."
+  evidence: inferred
+  legal_refs: [DP-15-247-ART-78]
+  message: "La certification « {match} » de l'entreprise rapporte des points : c'est une capacité, pas une qualité de l'offre."
+  fix: "La placer en éligibilité (avec équivalence) ou noter la méthodologie qualité/sécurité proposée pour ce projet."
+
+- id: STD-010
+  family: STD
+  title: "Suggestion : sécurité de l'hébergeur (ISO/IEC 27001 ou équivalent)"
+  when: "(('saas' in it_categories) or ('hosting' in it_categories) or ('infogerance' in it_categories)) and (personal_data != 'none' or data_classification in ['confidentiel','sensible_securite_nationale'])"
+  severity: SUGGESTION
+  detect: {type: structural, hints: "Only fires if SEC-001 did NOT fire (security requirements exist) but no assurance mechanism is asked."}
+  basis: "Loi 18-07 art. 38 (garanties de sécurité du sous-traitant) – l'ISO 27001 est un moyen de preuve parmi d'autres."
+  evidence: inferred
+  legal_refs: [LOI-18-07-ART-38-40]
+  message: "Pour prouver les garanties de sécurité, vous pouvez demander une certification ISO/IEC 27001 du périmètre d'hébergement OU un rapport d'audit équivalent OU un plan d'assurance sécurité (PAS)."
+  fix: SECURITE
+
+- id: STD-011
+  family: STD
+  title: "Suggestion : référentiel de support (ITIL / ISO/IEC 20000)"
+  when: "has_service_run and critical_service"
+  severity: SUGGESTION
+  detect: {type: structural}
+  basis: "Bonne pratique."
+  evidence: inferred
+  message: "Pour un service critique, demandez une organisation du support décrite (gestion des incidents, escalade) ; ITIL ou ISO/IEC 20000 peuvent servir de référence, sans être exigés."
+  fix: SLA
+
+- id: STD-012
+  family: STD
+  title: "Suggestion : normes de produit (sécurité électrique, CEM, énergie)"
+  when: "'hardware' in it_categories"
+  severity: SUGGESTION
+  detect: {type: structural}
+  basis: "Bonne pratique : IEC 62368-1 (sécurité), CISPR 32 (CEM), labels énergie – conformité réglementaire algérienne des produits à vérifier (IANOR)."
+  evidence: inferred
+  message: "Vous pouvez exiger la conformité aux normes de sécurité électrique et CEM (IEC 62368-1, CISPR 32 ou équivalent), justifiée par certificat."
+  fix: SPEC-EQUIV
+
+- id: STD-013
+  family: STD
+  title: "Suggestion : modèle qualité logiciel (ISO/IEC 25010)"
+  when: "'custom_dev' in it_categories"
+  severity: SUGGESTION
+  detect: {type: structural}
+  basis: "Référence qualité."
+  evidence: inferred
+  message: "Exprimez les exigences non fonctionnelles (performance, disponibilité, maintenabilité, sécurité) ; ISO/IEC 25010 donne une liste utile."
+  fix: "Ajouter une section « Exigences non fonctionnelles » avec valeurs mesurables."
+
+- id: STD-014
+  family: STD
+  title: Norme technique d'interopérabilité citée correctement (bon exemple)
+  when: "true"
+  severity: SUGGESTION
+  detect: {type: llm}
+  basis: "Décret 15-247 art. 27 autorise les spécifications « sur la base de normes »."
+  evidence: verified_primary
+  legal_refs: [DP-15-247-ART-27]
+  message: "Bon point : citer une norme d'interopérabilité (ex. ISO 15693 / ISO 18000-3 pour RFID) est la bonne façon d'éviter une marque."
+  fix: null
+  example: [CORPUS-ENP-08]

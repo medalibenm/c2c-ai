@@ -1,0 +1,8 @@
+UNIVERSITE DEMO – Consultation n° 05/2024 – Acquisition de 40 postes de travail (extrait)
+Document fictif de démonstration.
+
+Article 6 : Caractéristiques techniques
+Processeur x86-64 4 cœurs minimum, score PassMark CPU ≥ 10 000 ou équivalent ; mémoire 16 Go ; SSD 512 Go. Toute référence de marque s'entend « ou équivalent ».
+
+Article 11 : Garantie
+Les postes sont garantis 36 mois sur site, pièces et main d'œuvre, à compter de la réception provisoire.

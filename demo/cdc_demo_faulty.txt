@@ -1,0 +1,86 @@
+REPUBLIQUE ALGERIENNE DEMOCRATIQUE ET POPULAIRE
+UNIVERSITE DE TIMGAD (DEMO)
+Consultation n° 07/UT/2026
+Acquisition d'une plateforme de gestion de la scolarité en mode SaaS et de serveurs
+
+INSTRUCTIONS AUX SOUMISSIONNAIRES
+
+Article 1 : Objet de la consultation
+La présente consultation a pour objet l'acquisition d'une plateforme de gestion de la scolarité en ligne (mode SaaS, abonnement), de deux serveurs et la formation des utilisateurs, pour le compte de l'Université de Timgad.
+
+Article 2 : Mode de passation
+La présente consultation est passée selon la procédure de consultation, conformément au décret présidentiel n° 10-236 portant réglementation des marchés publics.
+
+Article 3 : Retrait du cahier des charges
+Le cahier des charges peut être retiré auprès du service des marchés de l'université.
+
+Article 4 : Contenu des offres
+Les offres comprennent un dossier de candidature, une offre technique et une offre financière, présentées dans des plis séparés.
+
+Article 5 : Critères d'évaluation
+L'évaluation se fera selon la grille suivante, notée sur 40 points pour l'offre technique :
+- Conformité technique : 20 points (excellent / bon / acceptable)
+- Chiffre d'affaires du soumissionnaire : 15 points
+- Certification ISO 9001 de l'entreprise : 10 points
+Offre financière : 60 points.
+Sera éliminée toute offre technique ayant obtenu une note inférieure à 50 points.
+
+Article 6 : Ouverture des plis
+L'ouverture des plis aura lieu en séance publique le dernier jour de dépôt des offres à 10h.
+
+Article 7 : Négociation
+Après l'ouverture des plis, la commission pourra négocier les prix avec le soumissionnaire le moins disant.
+
+CAHIER DES PRESCRIPTIONS SPECIALES
+
+Article 8 : Objet du marché
+Le présent marché a pour objet la fourniture d'une plateforme SaaS de gestion de la scolarité et de deux serveurs pour l'Université de Batna.
+
+Article 9 : Montant et nature des prix
+Les prix du présent marché sont révisables. Le montant estimé est de 9 500 000 DA TTC.
+
+Article 10 : Délai d'exécution
+Le délai de livraison est fixé à ........ jours à compter de la notification de l'ordre de service.
+
+Article 11 : Modalités de paiement
+Une avance forfaitaire de 20 % du montant initial est accordée. Le solde est payé dans un délai de 45 jours à compter de la réception de la facture.
+
+Article 12 : Garantie
+Les serveurs sont garantis 24 mois à compter de la réception provisoire, pièces et main d'œuvre.
+
+Article 13 : Réception
+La réception provisoire est prononcée après livraison et vérification des quantités, par procès-verbal signé par la commission de réception. La réception définitive intervient à l'expiration du délai de garantie.
+
+Article 14 : Résiliation
+En cas de manquement du titulaire, le service contractant peut résilier le marché après mise en demeure restée sans effet.
+
+Article 15 : Hébergement
+La plateforme est hébergée sur les serveurs du prestataire, situés en Europe.
+
+Article 16 : Garantie de la plateforme
+La garantie de l'ensemble des prestations est de 12 mois.
+
+CAHIER DES PRESCRIPTIONS TECHNIQUES
+
+Article 17 : Description du besoin
+La plateforme doit être moderne, performante et conviviale. Elle doit gérer les inscriptions, les notes, les délibérations et éditer les relevés, et envoyer des SMS aux étudiants. Elle doit être compatible avec le système existant. Toute autre fonctionnalité demandée par l'université sera fournie.
+
+Article 18 : Caractéristiques techniques des serveurs
+Serveur de marque HPE ProLiant DL380 Gen11, processeur Intel Xeon Gold 6430, 128 Go de RAM, disques Seagate Exos 4 To. Onduleur 3000 kVA.
+Les serveurs doivent être certifiés ISO 14001.
+
+Article 19 : Licences
+La plateforme est fournie par abonnement.
+
+Article 20 : Formation
+Une formation sera assurée.
+
+Article 20 : Sécurité
+La solution doit être sécurisée.
+
+ANNEXE : BORDEREAU DES PRIX UNITAIRES
+Désignation | Unité | Quantité | Prix unitaire
+Abonnement plateforme SaaS | an | 1 |
+Serveur HPE DL380 | U | 2 |
+Onduleur 3000 VA | U | 1 |
+Formation | forfait | 1 |

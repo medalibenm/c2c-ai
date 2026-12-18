@@ -1,0 +1,424 @@
+# =====================================================================
+# Ouvrage – IT rule pack – FIELD CATALOGUE (extraction + join)
+# Version 0.2 – 2026-12-18
+#
+# The light LLM extracts these fields from an uploaded CDC. For each field it
+# returns a LIST of occurrences: [{value, quote, article, page, lot}] or [] when
+# the CDC does not say it. Code then joins field → rules and runs `check`.
+#
+#   id           snake_case, stable
+#   description  FR, written for the extractor
+#   type         text | number | percent | duration_days | duration_months | enum | list | bool
+#   values       allowed values for enum
+#   aliases      words real CDCs use for it (helps the extractor + offline mode)
+#   section      id of the section in 06_cps_structure.yaml where it usually sits
+#   rules        rules that need this field (join)
+#   check        code checks (no LLM):
+#                  required: true            → empty = "missing" finding on the rules
+#                  required_if: <expr>       → same, only if expression over facts/fields is true
+#                  max / min: <number>       → numeric legal / practice limit
+#                  equals: <number>          → expected value (practice)
+#                  must_include_any / forbidden_any: [strings] (lists or text)
+#                  sum_of: <field>           → this number must equal the sum of that list field
+#                  lte_field: <field>        → this number must be ≤ that field
+#                  single_value: true        → two different values (same lot) = contradiction
+#   missing_rule rule that fires when the field is missing (default: first rule)
+#   limit_rule   rule that fires when a limit check fails (default: first rule)
+# =====================================================================
+
+fields:
+
+# ----------------------------- identity ------------------------------
+- id: service_contractant
+  description: "Nom du service contractant (acheteur) tel qu'il apparaît dans le document (en-tête, objet, projet de marché). Relever chaque mention distincte."
+  type: text
+  aliases: ["service contractant", "maître de l'ouvrage", "université", "établissement", "direction"]
+  section: B.parties
+  rules: [LEG-025]
+  check: {single_value: true}
+
+- id: objet_marche
+  description: "Objet du marché / de la consultation (intitulé)."
+  type: text
+  aliases: ["objet", "a pour objet", "objet du marché", "objet de la consultation"]
+  section: B.objet
+  rules: [LEG-025]
+  check: {required: true, single_value: true}
+
+- id: visas_juridiques
+  description: "Liste des textes juridiques visés (lois, décrets) avec leur numéro, ex. « loi n° 23-12 », « décret présidentiel n° 15-247 »."
+  type: list
+  aliases: ["vu la loi", "vu le décret", "en application", "conformément aux dispositions"]
+  section: B.visas
+  rules: [LEG-024]
+  check: {required: true, must_include_any: ["23-12", "15-247"], forbidden_any: ["10-236", "02-250", "12-23", "12-25"]}
+
+- id: mode_passation
+  description: "Procédure de passation : consultation, appel d'offres ouvert, avec capacités minimales, restreint, concours, gré à gré."
+  type: enum
+  values: [consultation, ao_ouvert, ao_ouvert_capacites_minimales, ao_restreint, concours, gre_a_gre_simple, gre_a_gre_apres_consultation]
+  aliases: ["mode de passation", "appel d'offres national ouvert", "consultation", "gré à gré"]
+  section: A.mode_passation
+  rules: [LEG-022]
+  check: {single_value: true}
+
+# ----------------------------- evaluation ----------------------------
+- id: criteres_evaluation
+  description: "Liste des critères d'évaluation (notation) des offres, chacun avec ses points ou son pourcentage, ex. « Offre financière : 60 points »."
+  type: list
+  aliases: ["critères d'évaluation", "critères de choix", "notation", "barème", "pondération", "grille d'évaluation"]
+  section: A.evaluation
+  rules: [LEG-002, LEG-003, REQ-002, STD-003]
+  check: {required_if: "procedure != 'gre_a_gre_simple'"}
+  missing_rule: LEG-002
+
+- id: total_points_annonce
+  description: "Total de points annoncé pour la grille (ou pour un critère principal, préciser lequel dans la citation)."
+  type: number
+  aliases: ["total", "sur 100", "note globale", "points"]
+  section: A.evaluation
+  rules: [LEG-004]
+  check: {}
+
+- id: sous_criteres_points
+  description: "Points de chaque sous-critère de la grille, dans l'ordre, sous forme de nombres."
+  type: list
+  aliases: ["sous-critère", "points"]
+  section: A.evaluation
+  rules: [LEG-004]
+  check: {}
+
+- id: note_eliminatoire
+  description: "Note technique minimale (seuil d'élimination) si elle est fixée."
+  type: number
+  aliases: ["note éliminatoire", "note minimale", "seuil", "éliminée toute offre"]
+  section: A.evaluation
+  rules: [LEG-004]
+  check: {lte_field: total_points_annonce}
+
+# ----------------------------- price & money -------------------------
+- id: nature_prix
+  description: "Nature du prix : ferme, révisable, actualisable, ferme et actualisable."
+  type: enum
+  values: [ferme, revisable, actualisable, ferme_et_actualisable]
+  aliases: ["prix fermes", "non révisables", "révisable", "actualisable", "nature du prix"]
+  section: B.prix
+  rules: [LEG-005, LEG-006]
+  check: {required: true, single_value: true}
+  missing_rule: LEG-005
+
+- id: formule_revision
+  description: "Formule de révision des prix (indices, partie fixe) si le prix est révisable."
+  type: text
+  aliases: ["formule de révision", "P = P0", "indice", "partie fixe"]
+  section: B.prix
+  rules: [LEG-005]
+  check: {required_if: "field('nature_prix') == 'revisable'"}
+
+- id: montant_estime_dzd
+  description: "Montant estimé ou montant du marché en DA (préciser HT ou TTC dans la citation)."
+  type: number
+  aliases: ["montant", "DA TTC", "dinars", "estimation"]
+  section: B.prix
+  rules: [LEG-022]
+  check: {}
+
+- id: delai_paiement_jours
+  description: "Délai de paiement / mandatement en jours après réception de la facture ou de la situation."
+  type: number
+  aliases: ["mandatement", "délai de paiement", "dans un délai de", "jours à compter de la réception de la facture"]
+  section: B.paiement
+  rules: [LEG-010]
+  check: {max: 30}
+
+- id: modalites_paiement
+  description: "Modalités de paiement : avance, acomptes, solde, pièces justificatives."
+  type: text
+  aliases: ["modalités de paiement", "règlement", "paiement", "acomptes", "solde"]
+  section: B.paiement
+  rules: [LEG-010]
+  check: {required: true}
+
+- id: avance_pct
+  description: "Taux de l'avance forfaitaire en % du montant initial."
+  type: percent
+  aliases: ["avance forfaitaire", "avance"]
+  section: B.paiement
+  rules: [LEG-011]
+  check: {max: 15}
+
+- id: caution_bonne_execution_pct
+  description: "Taux de la caution de bonne exécution en % du montant du marché."
+  type: percent
+  aliases: ["caution de bonne exécution", "garantie de bonne exécution"]
+  section: B.garanties_fin
+  rules: [LEG-016]
+  check: {min: 5, max: 10, required_if: "formal_procedure and (duration_months is None or duration_months > 3)"}
+
+# ----------------------------- execution -----------------------------
+- id: delai_execution
+  description: "Délai d'exécution / de livraison avec son point de départ (ex. « 60 jours à compter de l'ODS »). Un blanc « …… » compte comme valeur absente : renvoyer la citation avec value null."
+  type: duration_days
+  aliases: ["délai d'exécution", "délai de livraison", "à compter de l'ordre de service", "ODS"]
+  section: B.delai
+  rules: [LEG-009]
+  check: {required: true, single_value: true}
+
+- id: penalites_taux
+  description: "Taux des pénalités de retard (ou formule donnant le taux)."
+  type: text
+  aliases: ["pénalités de retard", "pénalité", "taux", "par jour de retard"]
+  section: B.penalites
+  rules: [LEG-007]
+  check: {required: true}
+
+- id: penalites_formule
+  description: "Formule de calcul des pénalités, ex. « P = M×R/(10×D) »."
+  type: text
+  aliases: ["formule", "P =", "calculées selon"]
+  section: B.penalites
+  rules: [LEG-007]
+  check: {required: true}
+
+- id: penalites_plafond_pct
+  description: "Plafond des pénalités en % du montant du marché."
+  type: percent
+  aliases: ["plafonnées", "plafond", "ne peut excéder", "ne saurait dépasser"]
+  section: B.penalites
+  rules: [LEG-008]
+  check: {required: true, max: 10, equals: 10}
+
+- id: reception
+  description: "Conditions de réception provisoire et définitive (PV, commission, réserves, délais)."
+  type: text
+  aliases: ["réception provisoire", "réception définitive", "procès-verbal de réception", "PV"]
+  section: B.reception
+  rules: [LEG-012]
+  check: {required: true}
+
+- id: resiliation
+  description: "Conditions de résiliation du marché."
+  type: text
+  aliases: ["résiliation", "résilier"]
+  section: B.resiliation
+  rules: [LEG-013]
+  check: {required: true}
+
+- id: reglement_litiges
+  description: "Clause de règlement des litiges et/ou loi applicable."
+  type: text
+  aliases: ["litiges", "règlement amiable", "juridiction compétente", "différends"]
+  section: B.litiges
+  rules: [LEG-014]
+  check: {required: true}
+
+- id: confidentialite
+  description: "Clause de secret / confidentialité qui lie le titulaire (préciser qui est lié)."
+  type: text
+  aliases: ["confidentialité", "secret professionnel", "discrétion"]
+  section: B.confidentialite
+  rules: [LEG-015]
+  check: {required: true}
+
+- id: sous_traitance_pct
+  description: "Plafond de sous-traitance en % du montant du marché."
+  type: percent
+  aliases: ["sous-traitance", "sous-traiter"]
+  section: B.sous_traitance
+  rules: [LEG-017]
+  check: {max: 40}
+
+- id: sous_traitance_clause
+  description: "Clause encadrant la sous-traitance (autorisée/interdite, déclaration, agrément)."
+  type: text
+  aliases: ["sous-traitance", "sous-traitant"]
+  section: B.sous_traitance
+  rules: [LEG-017]
+  check: {required: true}
+
+- id: marge_preference
+  description: "Mention de la marge de préférence nationale (25 %) et de sa méthode d'application."
+  type: text
+  aliases: ["marge de préférence", "préférence nationale", "25 %"]
+  section: A.preference
+  rules: [LEG-018]
+  check: {required: true}
+
+- id: validite_offres_jours
+  description: "Durée de validité des offres (en jours ou « durée de préparation + 3 mois »)."
+  type: text
+  aliases: ["validité des offres", "durée de validité"]
+  section: A.validite
+  rules: [LEG-020]
+  check: {required: true}
+
+- id: recours
+  description: "Mention de la voie et du délai de recours contre l'attribution provisoire."
+  type: text
+  aliases: ["recours", "commission des marchés", "attribution provisoire"]
+  section: A.recours
+  rules: [LEG-021]
+  check: {required: true}
+
+- id: controle_couts
+  description: "Clause obligeant le titulaire à fournir les éléments de contrôle des coûts."
+  type: text
+  aliases: ["contrôle des coûts", "éléments de coûts"]
+  section: B.couts
+  rules: [LEG-027]
+  check: {required: true}
+
+- id: lot_reserve
+  description: "Description du lot réservé aux micro-entreprises / start-ups et ses conditions d'éligibilité."
+  type: text
+  aliases: ["lot réservé", "micro-entreprises", "start-up", "startups"]
+  section: A.lot_reserve
+  rules: [LEG-026]
+  check: {required: true}
+
+# ----------------------------- IT clauses ----------------------------
+- id: garantie_mois
+  description: "Durée de garantie en mois et son point de départ. Un blanc compte comme valeur absente : renvoyer la citation avec value null."
+  type: duration_months
+  aliases: ["garantie", "durée de garantie", "mois à compter de la réception"]
+  section: B.garantie
+  rules: [IT-009]
+  check: {required: true, single_value: true}
+
+- id: sla
+  description: "Niveaux de service : disponibilité %, délais de réponse / de résolution, horaires de support, pénalités liées."
+  type: text
+  aliases: ["niveau de service", "SLA", "disponibilité", "délai d'intervention", "délai de rétablissement", "GTI", "GTR"]
+  section: B.sla
+  rules: [IT-006, STD-011]
+  check: {required: true}
+
+- id: recette
+  description: "Protocole de recette : plan de tests, critères d'acceptation, VA/VSR, durée, conséquences d'un échec."
+  type: text
+  aliases: ["recette", "tests d'acceptation", "vérification d'aptitude", "VSR", "test de bon fonctionnement"]
+  section: B.recette
+  rules: [IT-007, IT-008]
+  check: {required: true}
+
+- id: propriete_intellectuelle
+  description: "Clause de propriété intellectuelle sur les développements spécifiques (cession, droits, composants préexistants)."
+  type: text
+  aliases: ["propriété intellectuelle", "droits d'auteur", "cession des droits", "propriété du code"]
+  section: B.pi
+  rules: [IT-001]
+  check: {required: true}
+
+- id: code_source_livrable
+  description: "Le code source / scripts / documentation technique sont-ils des livrables ? Citer la phrase."
+  type: text
+  aliases: ["code source", "sources", "scripts de déploiement"]
+  section: B.pi
+  rules: [IT-002]
+  check: {required: true}
+
+- id: licence_modele
+  description: "Modèle de licence : type (perpétuelle/abonnement), métrique, quantité, durée, mises à jour. Une occurrence par produit."
+  type: text
+  aliases: ["licence", "licences", "abonnement", "souscription", "utilisateurs"]
+  section: C.licences
+  rules: [IT-003, IT-004]
+  check: {required: true}
+
+- id: reversibilite
+  description: "Clause de réversibilité / restitution et destruction des données en fin de marché."
+  type: text
+  aliases: ["réversibilité", "restitution des données", "fin de marché", "destruction"]
+  section: B.reversibilite
+  rules: [IT-005, DAT-005]
+  check: {required: true}
+
+- id: securite_exigences
+  description: "Exigences de sécurité formulées (authentification, droits, journalisation, chiffrement, correctifs…)."
+  type: text
+  aliases: ["sécurité", "authentification", "chiffrement", "journalisation", "mot de passe", "pare-feu"]
+  section: B.securite
+  rules: [SEC-001, SEC-002, SEC-004, STD-010]
+  check: {required: true}
+  missing_rule: SEC-001
+
+- id: notification_incidents
+  description: "Obligation pour le titulaire de signaler les incidents de sécurité ou violations de données (délai)."
+  type: text
+  aliases: ["incident", "violation de données", "notifier", "signaler"]
+  section: B.securite
+  rules: [SEC-003, DAT-003]
+  check: {required: true}
+
+- id: donnees_personnelles_clause
+  description: "Clause de traitement des données personnelles par le titulaire (instructions, sécurité, confidentialité, non-réutilisation, loi 18-07)."
+  type: text
+  aliases: ["données personnelles", "données à caractère personnel", "loi 18-07", "ANPDP"]
+  section: B.donnees
+  rules: [DAT-001]
+  check: {required: true}
+
+- id: localisation_donnees
+  description: "Lieu d'hébergement des données (en Algérie / à l'étranger) et exigences associées."
+  type: text
+  aliases: ["hébergement", "hébergées", "serveurs situés", "territoire national", "en Algérie"]
+  section: B.hebergement
+  rules: [DAT-002, DAT-004]
+  check: {required: true}
+
+- id: maintenance
+  description: "Maintenance après garantie, disponibilité des pièces, fin de support."
+  type: text
+  aliases: ["maintenance", "service après-vente", "SAV", "pièces de rechange"]
+  section: B.maintenance
+  rules: [IT-010, IT-018]
+  check: {}
+
+- id: formation
+  description: "Formation : public, nombre de personnes, durée, lieu, supports."
+  type: text
+  aliases: ["formation", "former", "transfert de compétences"]
+  section: C.formation
+  rules: [IT-011]
+  check: {required: true}
+
+- id: livrables_documentaires
+  description: "Liste des documents à livrer (manuels, guide d'administration, dossier d'architecture)."
+  type: list
+  aliases: ["livrables", "documentation", "manuel utilisateur", "guide d'administration"]
+  section: C.livrables
+  rules: [IT-012]
+  check: {required: true}
+
+- id: interoperabilite
+  description: "Interfaces, formats, API et systèmes existants à interfacer."
+  type: text
+  aliases: ["interopérabilité", "API", "interface", "compatible avec", "format"]
+  section: C.interop
+  rules: [IT-013]
+  check: {required: true}
+
+- id: reprise_donnees
+  description: "Reprise / migration des données existantes : périmètre, responsabilités, validation."
+  type: text
+  aliases: ["reprise des données", "migration"]
+  section: C.reprise
+  rules: [IT-014]
+  check: {required: true}
+
+- id: pilotage
+  description: "Pilotage de projet : planning, jalons, comité de pilotage, chef de projet."
+  type: text
+  aliases: ["pilotage", "comité de pilotage", "chef de projet", "planning", "jalons"]
+  section: B.pilotage
+  rules: [IT-015]
+  check: {required: true}
+
+# ----------------------------- requirements (REQ-009..012) ----------
+- id: exigences_fonctionnelles
+  description: "Exigences fonctionnelles du CPT, une occurrence par exigence (texte exact). Garder l'identifiant (EF-01…) et la priorité si présents."
+  type: list
+  aliases: ["exigence", "fonctionnalité", "le système doit", "la solution doit", "permettre de"]
+  section: C.besoin
+  rules: [REQ-005, REQ-009, REQ-010, REQ-011]
+  check: {}

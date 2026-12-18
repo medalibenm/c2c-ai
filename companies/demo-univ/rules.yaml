@@ -1,0 +1,45 @@
+# Company rules for the demo tenant "demo-univ" (SOP 4 step 6).
+# Each checkable obligation of the client's procurement policy becomes a CMP rule.
+# Stricter than the law, never looser: a looser limit is refused at load time and reported.
+rules:
+- id: CMP-001
+  title: "Avance forfaitaire au-delà du plafond interne (10 %)"
+  when: "true"
+  severity: MAJEUR
+  detect: {type: computed}
+  field_check: {field: avance_pct, max: 10}
+  basis: "Politique d'achats informatiques de l'Université DEMO, v2 (2026), art. 7"
+  source: {title: "Politique d'achats informatiques", article: "7"}
+  message: "L'avance prévue ({value} %) dépasse le plafond de 10 % fixé par votre politique d'achats."
+  fix: PAIEMENT
+
+- id: CMP-002
+  title: "Garantie matériel inférieure au minimum interne (24 mois)"
+  when: "'hardware' in it_categories"
+  severity: MAJEUR
+  detect: {type: computed}
+  field_check: {field: garantie_mois, min: 24}
+  basis: "Politique d'achats informatiques de l'Université DEMO, v2 (2026), art. 9"
+  source: {title: "Politique d'achats informatiques", article: "9"}
+  message: "La garantie prévue ({value} mois) est inférieure aux 24 mois exigés par votre politique."
+  fix: GARANTIE-MATERIEL
+
+- id: CMP-003
+  title: "Hébergement hors du data center de l'université ou d'Algérie"
+  when: "'saas' in it_categories or 'hosting' in it_categories"
+  severity: MAJEUR
+  detect: {type: llm, hints: "Policy art. 12: data of students and staff must be hosted in the university data center or at a provider located in Algeria; hosting abroad is forbidden."}
+  fields: [localisation_donnees]
+  basis: "Politique d'achats informatiques de l'Université DEMO, v2 (2026), art. 12"
+  source: {title: "Politique d'achats informatiques", article: "12"}
+  message: "Votre politique impose un hébergement en Algérie (art. 12) ; le cahier des charges prévoit « {match} »."
+  fix: HEBERGEMENT-DZ
+
+- id: CMP-004
+  title: "Plafond de pénalités plus permissif que la pratique (exemple refusé)"
+  when: "true"
+  severity: MINEUR
+  detect: {type: computed}
+  field_check: {field: penalites_plafond_pct, max: 15}
+  basis: "Ancienne note interne 2019 (exemple de conflit : plus permissive que la pratique de 10 %)"
+  message: "Exemple volontairement refusé au chargement."

@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ouvrage – audit de cahier des charges</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header>
+  <div class="brand">Ouvrage <span>audit de cahier des charges</span></div>
+  <nav>
+    <button class="tab active" data-tab="audit">Audit</button>
+    <button class="tab" data-tab="company">Documents de l'organisme</button>
+    <button class="tab" data-tab="ask">Questions</button>
+  </nav>
+  <div id="status" class="status"></div>
+</header>
+
+<main>
+<section id="tab-audit" class="panel">
+  <div class="card" id="step-upload">
+    <h2>1. Déposer le cahier des charges</h2>
+    <p class="muted">PDF, DOCX ou TXT, en français. Le document est découpé en sections et rapproché de la structure type.</p>
+    <form id="upload-form">
+      <input type="file" id="cdc-file" accept=".pdf,.docx,.txt,.md" required>
+      <button type="submit">Analyser</button>
+      <button type="button" id="demo-btn" class="secondary">Utiliser le CDC de démo</button>
+    </form>
+    <div id="upload-msg" class="msg"></div>
+  </div>
+
+  <div class="card hidden" id="step-facts">
+    <h2>2. Confirmer les faits du dossier</h2>
+    <p class="muted">Proposés à partir du document. Corrigez ce qui est faux ; laissez vide ce que le CDC ne dit pas (les règles concernées seront « à confirmer »).</p>
+    <div id="doc-info"></div>
+    <details><summary>Sections détectées et rapprochement</summary><div id="mapping"></div></details>
+    <form id="facts-form"><div id="facts-grid" class="grid"></div>
+      <label class="tenant">Organisme (règles internes + documents) :
+        <input id="tenant" value="demo-univ" placeholder="aucun"></label>
+      <button type="submit">Lancer l'audit</button>
+    </form>
+    <div id="audit-msg" class="msg"></div>
+  </div>
+
+  <div class="card hidden" id="step-report">
+    <h2>3. Rapport</h2>
+    <div id="report"></div>
+  </div>
+</section>
+
+<section id="tab-company" class="panel hidden">
+  <div class="card">
+    <h2>Documents de l'organisme</h2>
+    <p class="muted">Index privé par organisme, découpé par article, avec version et statut. Seules les versions « en vigueur » sont citées.</p>
+    <form id="company-form" class="row">
+      <input id="c-tenant" value="demo-univ" placeholder="organisme" required>
+      <input type="file" id="c-file" accept=".pdf,.docx,.txt,.md" required>
+      <select id="c-type"><option value="policy">politique</option><option value="cdc">CDC passé</option><option value="contract">contrat</option><option value="standard">norme interne</option><option value="inventory">inventaire</option><option value="other">autre</option></select>
+      <input id="c-title" placeholder="titre">
+      <input id="c-version" value="1" size="3" placeholder="version">
+      <select id="c-status"><option value="current">en vigueur</option><option value="superseded">remplacé</option></select>
+      <button type="submit">Ajouter</button>
+    </form>
+    <div id="company-msg" class="msg"></div>
+    <div id="company-list"></div>
+  </div>
+</section>
+
+<section id="tab-ask" class="panel hidden">
+  <div class="card">
+    <h2>Questions</h2>
+    <p class="muted">Réponses à partir des textes indexés, avec citations. Ce n'est pas un avis juridique.</p>
+    <form id="ask-form" class="row">
+      <select id="ask-scope"><option value="legal">Textes juridiques</option><option value="reference">Guides de rédaction d'exigences</option><option value="tenant">Documents de l'organisme</option></select>
+      <input id="ask-q" placeholder="Ex. : quel est le plafond de sous-traitance ?" required>
+      <button type="submit">Demander</button>
+    </form>
+    <div id="ask-out"></div>
+  </div>
+</section>
+</main>
+<script src="/static/app.js"></script>
+</body>
+</html>

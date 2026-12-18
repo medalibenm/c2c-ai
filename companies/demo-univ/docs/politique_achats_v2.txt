@@ -1,0 +1,20 @@
+UNIVERSITE DEMO – POLITIQUE D'ACHATS INFORMATIQUES – VERSION 2 (2026)
+Document fictif de démonstration.
+
+Article 1 : Objet
+La présente politique fixe les règles internes applicables aux achats informatiques de l'Université DEMO, en complément de la loi n° 23-12 et du décret présidentiel n° 15-247.
+
+Article 2 : Expression du besoin
+Tout cahier des charges informatique est préparé par le service demandeur avec la direction des systèmes d'information (DSI). Les exigences sont numérotées et classées « obligatoire » ou « souhaitable ».
+
+Article 7 : Avances
+L'avance forfaitaire accordée au titulaire ne peut dépasser 10 % du montant initial du marché, contre caution de restitution d'avance.
+
+Article 9 : Garantie du matériel
+Tout matériel informatique est garanti au minimum vingt-quatre (24) mois, pièces, main d'œuvre et déplacement, à compter de la réception provisoire.
+
+Article 12 : Hébergement des données
+Les données des étudiants et des personnels sont hébergées dans le centre de données de l'université ou chez un prestataire situé en Algérie. Tout hébergement à l'étranger est interdit.
+
+Article 14 : Formation
+Toute acquisition de logiciel inclut une formation des administrateurs (au moins 2 personnes) et des utilisateurs clés.
