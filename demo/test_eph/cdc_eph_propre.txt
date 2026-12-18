@@ -1,0 +1,145 @@
+REPUBLIQUE ALGERIENNE DEMOCRATIQUE ET POPULAIRE
+MINISTERE DE LA SANTE
+ETABLISSEMENT PUBLIC HOSPITALIER DE OUED SEBT (FICTIF – DOCUMENT DE TEST)
+Appel d'offres national ouvert n° 03/EPH-OS/2026
+Mise en place d'un système d'information hospitalier de gestion des rendez-vous et du dossier patient, avec équipements réseau
+
+CAHIER DES CHARGES
+
+VISAS
+Vu la loi n° 23-12 du 5 août 2023 fixant les règles générales relatives aux marchés publics ;
+Vu le décret présidentiel n° 15-247 du 16 septembre 2015 portant réglementation des marchés publics et des délégations de service public, dans ses dispositions non contraires à la loi n° 23-12 ;
+Vu la loi n° 18-07 du 10 juin 2018 relative à la protection des personnes physiques dans le traitement des données à caractère personnel.
+
+INSTRUCTIONS AUX SOUMISSIONNAIRES
+
+Article 1 : Objet de l'appel d'offres
+Le présent appel d'offres a pour objet la mise en place d'un système d'information hospitalier (gestion des rendez-vous, dossier patient informatisé, facturation), la fourniture et l'installation des équipements réseau associés, ainsi que la formation des utilisateurs, pour le compte de l'Etablissement Public Hospitalier de Oued Sebt.
+
+Article 2 : Mode de passation
+Le présent marché est passé selon la procédure d'appel d'offres national ouvert, conformément aux dispositions de la loi n° 23-12 susvisée.
+
+Article 3 : Conditions d'éligibilité
+L'appel d'offres s'adresse aux entreprises de droit algérien disposant de la qualification requise. Les capacités exigées sont proportionnées à l'objet du marché.
+
+Article 4 : Marge de préférence nationale
+Une marge de préférence de 25 % est accordée aux produits d'origine algérienne et aux entreprises de droit algérien, conformément à la réglementation en vigueur.
+
+Article 5 : Durée de validité des offres
+La durée de validité des offres est égale à la durée de préparation des offres augmentée de trois (03) mois.
+
+Article 6 : Critères d'évaluation des offres
+Les offres techniques sont notées sur 50 points selon la grille suivante :
+- Couverture fonctionnelle des exigences EF-01 à EF-06 : 20 points (1 point par exigence couverte et démontrée, plus 2 points par exigence de priorité haute démontrée en maquette, plafonné à 20)
+- Méthodologie, planning et pilotage du projet : 15 points (plan détaillé avec jalons : 15 ; plan général : 8 ; absent : 0)
+- Plan de reprise des données et de réversibilité : 10 points (complet : 10 ; partiel : 5 ; absent : 0)
+- Plan de formation : 5 points (détaillé par profil : 5 ; général : 2 ; absent : 0)
+Sera éliminée toute offre technique ayant obtenu une note inférieure à 30 points.
+L'offre financière est notée sur 50 points.
+
+Article 7 : Recours
+Tout soumissionnaire peut introduire un recours auprès de la commission des marchés compétente dans les conditions prévues par la réglementation.
+
+CAHIER DES PRESCRIPTIONS SPECIALES
+
+Article 8 : Objet du marché
+Le présent marché a pour objet la mise en place d'un système d'information hospitalier et la fourniture des équipements réseau pour l'Etablissement Public Hospitalier de Oued Sebt.
+
+Article 9 : Montant et nature des prix
+Le montant estimatif du marché est de 18 000 000 DA TTC. Les prix du présent marché sont fermes et non révisables.
+
+Article 10 : Délai d'exécution
+Le délai global d'exécution est fixé à six (06) mois à compter de la date de notification de l'ordre de service.
+
+Article 11 : Avance forfaitaire
+Une avance forfaitaire de 10 % du montant initial du marché peut être accordée au titulaire, contre une caution de restitution d'avance d'égal montant.
+
+Article 12 : Modalités de paiement
+Les paiements sont effectués par virement dans un délai de 30 jours à compter de la réception de la facture.
+
+Article 13 : Caution de bonne exécution
+Le titulaire est tenu de constituer une caution de bonne exécution de 5 % du montant du marché, restituée à la réception définitive.
+
+Article 14 : Pénalités de retard
+En cas de retard, une pénalité de 1/1000 du montant du marché par jour de retard est appliquée. Les pénalités sont calculées selon la formule P = (M × J) / 1000, où M est le montant du marché et J le nombre de jours de retard. Le montant total des pénalités ne peut excéder 10 % du montant du marché.
+
+Article 15 : Sous-traitance
+Le titulaire peut sous-traiter jusqu'à 30 % du montant du marché, après accord écrit du service contractant. Tout sous-traitant ayant accès aux données personnelles est soumis aux mêmes obligations de confidentialité et de protection des données que le titulaire, conformément à la loi n° 18-07.
+
+Article 16 : Hébergement et protection des données
+Le système est hébergé en Algérie, dans le centre de données de l'établissement ou dans un centre de données national agréé. Aucune donnée personnelle ne peut être transférée hors du territoire national. Le titulaire notifie au service contractant toute violation de données personnelles dans un délai de 24 heures.
+
+Article 17 : Confidentialité
+Le titulaire et son personnel sont tenus au secret professionnel et à la confidentialité sur toutes les informations et données dont ils ont connaissance à l'occasion de l'exécution du marché.
+
+Article 18 : Sécurité
+Le titulaire met en œuvre les mesures suivantes : authentification forte des administrateurs, chiffrement des données au repos et en transit (TLS 1.2 ou supérieur), journalisation des accès conservée douze (12) mois, sauvegarde quotidienne avec test de restauration mensuel. Un test d'intrusion est réalisé par un organisme indépendant avant la mise en production. Tout incident de sécurité est notifié au service contractant dans un délai de 24 heures.
+
+Article 19 : Niveaux de service
+Disponibilité du système : 99,5 % mensuelle. Délai de prise en charge d'un incident bloquant : 2 heures ; délai de rétablissement : 8 heures.
+
+Article 20 : Propriété intellectuelle
+Les développements spécifiques réalisés dans le cadre du marché sont la propriété du service contractant. Le titulaire livre le code source et la documentation technique correspondants à la réception provisoire.
+
+Article 21 : Licences
+Les licences des progiciels sont perpétuelles, pour un nombre illimité d'utilisateurs de l'établissement.
+
+Article 22 : Réversibilité et restitution des données
+En fin de marché, le titulaire restitue l'intégralité des données dans un format ouvert et documenté (CSV, JSON ou SQL), puis détruit toute copie et en fournit une attestation.
+
+Article 23 : Garantie
+La solution logicielle et les équipements réseau sont garantis vingt-quatre (24) mois à compter de la réception provisoire, pièces et main d'œuvre. Le titulaire assure la disponibilité des pièces détachées pendant cinq (05) ans.
+
+Article 24 : Recette
+La recette est réalisée selon un cahier de recette validé par le service contractant. Chaque exigence EF est vérifiée par son critère d'acceptation. La réception provisoire est prononcée après recette sans anomalie bloquante.
+
+Article 25 : Réception
+La réception provisoire est prononcée par procès-verbal de la commission de réception. La réception définitive est prononcée à l'expiration du délai de garantie.
+
+Article 26 : Résiliation
+Le service contractant peut résilier le marché après mise en demeure restée sans effet dans un délai de quinze (15) jours, dans les conditions prévues par la loi n° 23-12.
+
+Article 27 : Règlement des litiges et droit applicable
+Le marché est soumis au droit algérien. Les litiges sont réglés à l'amiable ; à défaut, ils sont portés devant la juridiction algérienne compétente.
+
+Article 28 : Contrôle des coûts
+Le titulaire s'engage à communiquer au service contractant, à sa demande, les éléments de coûts du marché. Le soumissionnaire détaille dans son offre les coûts récurrents (maintenance, licences, hébergement) sur cinq ans.
+
+CAHIER DES PRESCRIPTIONS TECHNIQUES
+
+Article 29 : Description du besoin et parties prenantes
+Le système est utilisé par environ 250 agents (médecins, infirmiers, agents d'accueil, facturation, direction) et par les patients pour la prise de rendez-vous. Il est disponible en arabe et en français.
+
+Article 30 : Exigences fonctionnelles
+EF-01 (priorité haute) : Le patient prend un rendez-vous en ligne. Critère d'acceptation : un rendez-vous est confirmé par SMS en moins de 2 minutes.
+EF-02 (priorité haute) : Le médecin consulte le dossier patient. Critère d'acceptation : le dossier s'affiche en moins de 3 secondes pour 95 % des requêtes.
+EF-03 (priorité haute) : L'agent de facturation émet une facture. Critère d'acceptation : la facture est conforme au modèle validé dans 100 % des cas de test.
+EF-04 (priorité moyenne) : La direction consulte un tableau de bord d'activité. Critère d'acceptation : les indicateurs sont mis à jour toutes les 24 heures.
+EF-05 (priorité moyenne) : Le système échange avec les applications existantes par API REST documentée (OpenAPI). Critère d'acceptation : les échanges du cahier de recette réussissent.
+EF-06 (priorité moyenne) : Les données existantes (environ 40 000 dossiers) sont reprises. Critère d'acceptation : 100 % des dossiers sont repris et contrôlés par échantillonnage.
+
+Article 31 : Contraintes
+Le système fonctionne sur les navigateurs du marché et respecte la loi n° 18-07.
+
+Article 32 : Equipements réseau
+- 6 commutateurs administrables 48 ports PoE+, 4 ports uplink 10 Gb/s, ou équivalent.
+- 1 pare-feu de nouvelle génération, débit inspecté minimum 1 Gb/s, ou équivalent.
+- 20 points d'accès WiFi 6 (802.11ax), ou équivalent.
+Les équipements sont neufs et bénéficient de mises à jour du constructeur pendant au moins cinq ans.
+
+Article 33 : Pilotage du projet
+Un comité de pilotage mensuel est constitué. Le titulaire remet un planning détaillé avec jalons dans les quinze (15) jours suivant l'ordre de service.
+
+Article 34 : Formation
+Le titulaire forme 30 utilisateurs clés et 5 administrateurs (3 jours par profil), avec supports en arabe et en français.
+
+Article 35 : Livrables
+Planning, dossier d'architecture, cahier de recette, manuels utilisateur et administrateur, code source des développements spécifiques, procès-verbaux de formation.
+
+ANNEXE : BORDEREAU DES PRIX UNITAIRES
+Désignation | Unité | Quantité | Prix unitaire
+Licences et mise en place du SIH | forfait | 1 | (à compléter par le soumissionnaire)
+Commutateur 48 ports PoE+ | U | 6 | (à compléter par le soumissionnaire)
+Pare-feu NGFW | U | 1 | (à compléter par le soumissionnaire)
+Point d'accès WiFi 6 | U | 20 | (à compléter par le soumissionnaire)
+Formation | forfait | 1 | (à compléter par le soumissionnaire)

@@ -1,0 +1,113 @@
+REPUBLIQUE ALGERIENNE DEMOCRATIQUE ET POPULAIRE
+MINISTERE DE LA SANTE
+ETABLISSEMENT PUBLIC HOSPITALIER DE OUED SEBT (FICTIF – DOCUMENT DE TEST)
+Appel d'offres national ouvert n° 03/EPH-OS/2026
+Mise en place d'un système d'information hospitalier de gestion des rendez-vous et du dossier patient, avec équipements réseau
+
+CAHIER DES CHARGES
+
+VISAS
+Vu la loi n° 23-12 du 5 août 2023 fixant les règles générales relatives aux marchés publics ;
+Vu le décret présidentiel n° 12-23 du 18 janvier 2012 modifiant et complétant le décret présidentiel n° 10-236 portant réglementation des marchés publics ;
+Vu la loi n° 18-07 du 10 juin 2018 relative à la protection des personnes physiques dans le traitement des données à caractère personnel.
+
+INSTRUCTIONS AUX SOUMISSIONNAIRES
+
+Article 1 : Objet de l'appel d'offres
+Le présent appel d'offres a pour objet la mise en place d'un système d'information hospitalier (gestion des rendez-vous, dossier patient informatisé, facturation), la fourniture et l'installation des équipements réseau associés, ainsi que la formation des utilisateurs, pour le compte de l'Etablissement Public Hospitalier de Oued Sebt.
+
+Article 2 : Mode de passation
+Le présent marché est passé selon la procédure d'appel d'offres national ouvert, conformément aux dispositions de la loi n° 23-12 susvisée.
+
+Article 3 : Conditions d'éligibilité
+L'appel d'offres s'adresse aux entreprises de droit algérien justifiant d'un chiffre d'affaires moyen d'au moins 500 000 000 DA sur les trois dernières années.
+
+Article 4 : Durée de validité des offres
+La durée de validité des offres est égale à la durée de préparation des offres augmentée de trois (03) mois.
+
+Article 5 : Critères d'évaluation des offres
+Les offres techniques sont notées sur 50 points selon la grille suivante :
+- Qualité de la solution proposée : 20 points
+- Nombre de références similaires réalisées par le soumissionnaire : 15 points
+- Certification ISO/IEC 27001 du soumissionnaire : 10 points
+- Planning et méthodologie : 10 points
+Sera éliminée toute offre technique ayant obtenu une note inférieure à 30 points.
+L'offre financière est notée sur 50 points.
+
+Article 6 : Négociation
+A l'issue de l'évaluation, la commission se réserve le droit de négocier les prix avec le soumissionnaire retenu.
+
+CAHIER DES PRESCRIPTIONS SPECIALES
+
+Article 7 : Objet du marché
+Le présent marché a pour objet la mise en place d'un système d'information hospitalier et la fourniture des équipements réseau pour l'Etablissement Public Hospitalier de Ain Sebt.
+
+Article 8 : Montant et nature des prix
+Le montant estimatif du marché est de 18 000 000 DA TTC. Les prix du présent marché sont fermes et non révisables.
+
+Article 9 : Délai d'exécution
+Le délai global d'exécution est fixé à ______ mois à compter de la date de notification de l'ordre de service.
+
+Article 10 : Avance forfaitaire
+Une avance forfaitaire de 18 % du montant initial du marché peut être accordée au titulaire, contre une caution de restitution d'avance d'égal montant.
+
+Article 11 : Modalités de paiement
+Les paiements sont effectués par virement dans un délai de 60 jours à compter de la réception de la facture.
+
+Article 12 : Caution de bonne exécution
+Le titulaire est tenu de constituer une caution de bonne exécution de 15 % du montant du marché.
+
+Article 13 : Pénalités de retard
+En cas de retard, une pénalité de 1/1000 du montant du marché par jour de retard est appliquée. Le montant total des pénalités ne peut excéder 20 % du montant du marché.
+
+Article 14 : Sous-traitance
+Le titulaire peut sous-traiter jusqu'à 60 % du montant du marché.
+
+Article 15 : Hébergement des données
+Le système est hébergé chez le prestataire, dans un centre de données cloud international choisi par lui. Les données des patients y sont stockées et sauvegardées.
+
+Article 16 : Garantie
+Les équipements réseau sont garantis douze (12) mois à compter de la réception provisoire.
+
+Article 17 : Réception
+La réception provisoire est prononcée après installation et vérification du bon fonctionnement, par procès-verbal de la commission de réception. La réception définitive est prononcée à l'expiration du délai de garantie.
+
+Article 18 : Résiliation
+Le service contractant peut résilier le marché après mise en demeure restée sans effet dans un délai de quinze (15) jours.
+
+Article 18 : Garantie de la solution logicielle
+La solution logicielle est garantie trente-six (36) mois, et les équipements réseau vingt-quatre (24) mois.
+
+CAHIER DES PRESCRIPTIONS TECHNIQUES
+
+Article 19 : Description du besoin
+Le système doit être moderne, intuitif et performant. Il doit gérer les rendez-vous, le dossier patient, la facturation et les statistiques et envoyer des SMS de rappel aux patients. Il doit être compatible avec les logiciels existants de l'établissement. Toute fonctionnalité supplémentaire demandée par l'établissement en cours d'exécution sera développée par le titulaire.
+
+Article 20 : Exigences fonctionnelles
+- Prise de rendez-vous en ligne par les patients.
+- Gestion du dossier patient (antécédents, consultations, ordonnances, imagerie).
+- Facturation et suivi des paiements.
+- Tableaux de bord pour la direction.
+
+Article 21 : Equipements réseau
+- 6 commutateurs Cisco Catalyst 9200-48P.
+- 1 pare-feu Fortinet FortiGate 100F.
+- 20 points d'accès WiFi Ubiquiti UniFi U6 Pro.
+Les équipements doivent être neufs et le soumissionnaire doit présenter une autorisation du constructeur pour chaque marque.
+
+Article 22 : Certification
+Le soumissionnaire doit être certifié ISO/IEC 27001.
+
+Article 23 : Sécurité
+Le système doit être sécurisé et protéger les données.
+
+Article 24 : Formation
+Une formation sera assurée au profit du personnel.
+
+ANNEXE : BORDEREAU DES PRIX UNITAIRES
+Désignation | Unité | Quantité | Prix unitaire
+Licence / mise en place du SIH | forfait | 1 |
+Commutateur Cisco Catalyst 9200-48P | U | 6 |
+Pare-feu FortiGate 100F | U | 1 |
+Point d'accès UniFi U6 Pro | U | 20 |
+Formation | forfait | 1 |

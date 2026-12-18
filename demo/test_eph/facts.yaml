@@ -1,0 +1,22 @@
+buyer_type: epa
+funding: budget_national
+nature: mixte
+it_categories: [software_licence, custom_dev, network, training]
+amount_ttc_dzd: 18000000
+procedure: ao_ouvert
+duration_months: 6
+lots_count: 1
+reserved_lot_startup_tpe: false
+foreign_bidders_allowed: false
+price_type: ferme
+personal_data: sensitive
+provider_processes_data: true
+hosting: provider_abroad
+data_classification: confidentiel
+connected_to_network: true
+critical_service: true
+migration_existing_data: true
+integrations: [existing_apps]
+users_count: 250
+public_facing: true
+training_needed: true

@@ -98,7 +98,7 @@ def _candidate_sections(sections, mapping, rp, fdef):
     return [sections[i] for i in mapped]
 
 
-ORG_RE = re.compile(r"\b(Universit[ée]|[ÉE]cole (?:nationale|sup[ée]rieure)|Minist[èe]re|Centre|Commune|Wilaya|Banque|Direction)\s+(?:de la |de l'|des |du |de |d')?[A-ZÉ][\w'-]+(?:\s[A-ZÉ][\w'-]+)?")
+ORG_RE = re.compile(r"\b([ÉE]tablissement(?: [Pp]ublic)?(?: [Hh]ospitalier)?|Universit[ée]|[ÉE]cole (?:nationale|sup[ée]rieure)|Minist[èe]re|Centre|Commune|Wilaya|Banque|Direction)\s+(?:de la |de l'|des |du |de |d')?[A-ZÉ][\w'-]+(?:\s[A-ZÉ][\w'-]+)?")
 
 
 def heuristic_extract(doc, sections, rp, field_ids, mapping=None):
@@ -133,12 +133,12 @@ def heuristic_extract(doc, sections, rp, field_ids, mapping=None):
             page = sec.get("page") if sec else None
             low = strip_accents(ztext)
             if typ in ("percent", "number", "duration_days", "duration_months"):
-                unit = {"percent": r"\s*%", "duration_days": r"\s*jours?", "duration_months": r"\s*mois", "number": r""}[typ]
+                unit = {"percent": r"\s*%", "duration_days": r"\s*(?:jours?|mois)\b", "duration_months": r"\s*mois", "number": r""}[typ]
                 found = False
                 for a in aliases or [""]:
                     for m in re.finditer(re.escape(a), low):
                         window = ztext[m.start(): m.start() + 160]
-                        mm = re.search(r"(\d[\d \u202f.,]*)" + unit, window, re.I) if unit else re.search(r"(\d[\d \u202f.,]*)", window)
+                        mm = re.search(r"(\d[\d \u202f.,]*)\)?" + unit, window, re.I) if unit else re.search(r"(\d[\d \u202f.,]*)", window)
                         blank = BLANK_RE.search(window)
                         if blank and (not mm or blank.start() < mm.start()):
                             q = sentence_around(ztext, m.start() + blank.start())
@@ -150,7 +150,10 @@ def heuristic_extract(doc, sections, rp, field_ids, mapping=None):
                             q = sentence_around(ztext, m.start() + mm.start())
                             key = (q, mm.group(1))
                             if key not in seen:
-                                occs.append({"value": str(parse_number(mm.group(1))), "quote": q, "article": art, "page": page, "lot": None})
+                                val = parse_number(mm.group(1))
+                                if typ == "duration_days" and val is not None and re.search(r"mois", mm.group(0), re.I):
+                                    val = val * 30  # months -> days
+                                occs.append({"value": str(val), "quote": q, "article": art, "page": page, "lot": None})
                                 seen.add(key)
                             found = True
                         if found:
@@ -172,7 +175,7 @@ def heuristic_extract(doc, sections, rp, field_ids, mapping=None):
             elif typ == "list" and fid in ("criteres_evaluation", "sous_criteres_points"):
                 for line in ztext.split("\n"):
                     m = re.search(r"(\d+)\s*points?", line, re.I)
-                    if m and ":" in line and not re.search(r"not[ée]e sur|total|inf[ée]rieure", line, re.I):
+                    if m and ":" in line and not re.search(r"not[ée]es? sur|total|inf[ée]rieure", line, re.I):
                         occs.append({"value": m.group(1) if fid == "sous_criteres_points" else line.strip(" -"), "quote": line.strip(),
                                      "article": art, "page": page, "lot": None})
             elif typ == "list" and fid == "visas_juridiques":
